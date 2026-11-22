@@ -1,6 +1,7 @@
 import { metaFrom, type MetaHero, type RankPage } from './bans';
 import { buildsFrom, emblemName, type Build, type BuildPage } from './builds';
 import type { Lane, Rank } from './draft';
+import { guideFrom, infoFrom, type ComboPage, type Guide, type HeroPage, type Info } from './game-info';
 
 // Rone Arena is a community API over Moonton's own MLBB Academy data, so its
 // item names and icons are the ones the shop uses this patch. We read it on
@@ -111,6 +112,20 @@ export const loadCatalog = (now = Date.now()) =>
         get<Page<Spell>>('/academy/spells?size=50'),
         get<Page<Role>>('/academy/roles'),
       ]).then(([equipment, spells, roles]) => catalogFrom(equipment, spells, roles)),
+    now,
+  );
+
+// What every item, battle spell and talent does, for the tap-to-read on a
+// build. The shop changes once a patch, like the catalog.
+export const loadInfo = (now = Date.now()): Promise<Map<string, Info>> =>
+  remember(
+    'info',
+    () =>
+      Promise.all([
+        get<Parameters<typeof infoFrom>[0]>('/academy/equipment/expanded?size=500'),
+        get<Parameters<typeof infoFrom>[1]>('/academy/spells?size=50'),
+        get<Parameters<typeof infoFrom>[2]>('/academy/emblems?size=200'),
+      ]).then(([equipment, spells, talents]) => infoFrom(equipment, spells, talents)),
     now,
   );
 
@@ -248,3 +263,20 @@ export const loadMeta = (rank: Rank = 'all', now = Date.now()): Promise<MetaHero
   );
 
 export const metaFetchedAt = (rank: Rank = 'all') => fetchedAt(`meta:${rank}`);
+
+// The game's own guide to a hero: which skill to level first and its combos.
+export async function loadGuide(hero: string, now = Date.now()): Promise<Guide> {
+  const names = await loadHeroIds(now);
+  const id = [...names].find(([, name]) => squash(name) === squash(hero))?.[0];
+  if (id === undefined) throw new Error(`arena does not know ${hero}`);
+  return remember(
+    `guide:${id}`,
+    () =>
+      Promise.all([
+        get<HeroPage>(`/heroes/${id}`),
+        // A hero without combos still has a skill order worth showing.
+        get<ComboPage>(`/heroes/${id}/skill-combos`).catch(() => ({})),
+      ]).then(([page, combos]) => guideFrom(page, combos)),
+    now,
+  );
+}

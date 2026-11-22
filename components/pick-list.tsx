@@ -6,7 +6,7 @@ import { offLane } from '@/lib/team-balance';
 import { GameImage } from '@/components/game-image';
 import { LaneMenu } from '@/components/lane-menu';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn, surface } from '@/lib/utils';
 import { useT } from '@/components/lang';
 
 type Props = {
@@ -73,8 +73,10 @@ export function PickList({ picks, onLane, onRemove, side, portraits, me, onClear
             <li
               key={`${pick.hero}-${i}`}
               className={cn(
-                'flex items-center gap-2 rounded-md border bg-card/80 px-2 py-1.5',
-                clashes.includes(pick.lane) ? 'border-primary' : 'border-border',
+                'flex items-center gap-2 rounded-lg border-s-2 px-2 py-1.5',
+                surface,
+                side === 'team' ? 'border-s-ally' : 'border-s-enemy',
+                clashes.includes(pick.lane) && 'ring-1 ring-primary',
               )}
             >
               {portraits[pick.hero] && (
@@ -82,8 +84,7 @@ export function PickList({ picks, onLane, onRemove, side, portraits, me, onClear
               )}
               <span
                 className={cn(
-                  'min-w-0 flex-1 truncate font-display text-base',
-                  side === 'team' ? 'text-ally' : 'text-enemy',
+                  'min-w-0 flex-1 truncate font-display text-base text-foreground',
                 )}
               >
                 {pick.hero}

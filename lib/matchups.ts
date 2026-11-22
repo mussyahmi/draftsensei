@@ -261,7 +261,7 @@ const loaded = async (heroes: string[], kind: 'counters' | 'teammates', rank: Ra
 export async function rankedFor(
   picks: Picks,
   count = SHOWN,
-): Promise<{ ranked: Ranked[]; withTeam: boolean }> {
+): Promise<{ ranked: Ranked[]; withTeam: boolean; missing?: boolean }> {
   const rank = picks.rank ?? 'all';
   if (!picks.enemy.length && !picks.team.length) {
     const meta = await loadMeta(rank).catch(() => []);
@@ -271,7 +271,12 @@ export async function rankedFor(
       .sort((a, b) => wins.get(b)! - wins.get(a)!)
       .slice(0, SAFE_POOL);
     const counters = new Map(await loaded(strongest, 'counters', rank));
-    return { ranked: safeRanked(strongest, wins, counters, new Set(picks.bans)).slice(0, count), withTeam: false };
+    return {
+      ranked: safeRanked(strongest, wins, counters, new Set(picks.bans)).slice(0, count),
+      withTeam: false,
+      // No win rates at all: the data source is down, not the lane empty.
+      missing: meta.length === 0,
+    };
   }
   // Without win rates the matchups alone still rank the heroes.
   const [against, alongside, meta, likely] = await Promise.all([
@@ -296,7 +301,12 @@ export async function rankedFor(
     teamGaps(picks.team),
     new Map(likely),
   ).slice(0, count);
-  return { ranked, withTeam: alongside.length > 0 };
+  return {
+    ranked,
+    withTeam: alongside.length > 0,
+    // Not one number came back: the data source is down, not the lane empty.
+    missing: meta.length === 0 && against.length === 0 && alongside.length === 0,
+  };
 }
 
 export async function matchupData(picks: Picks): Promise<string[]> {

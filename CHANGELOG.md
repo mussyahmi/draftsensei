@@ -6,6 +6,22 @@ the steps before each deploy.
 
 ## Unreleased
 
+## [0.14.0] - 2026-11-22
+
+### Added
+- Tap or hover any item, battle spell or emblem in a build to read what it does: its stats and its passive.
+- How to play: once you pick your hero, see which skill to level first, the passive, and the laning and teamfight combos with the game's own tip for each. Tap a skill to read it. It also shows inside each hero on the Heroes page.
+- Under My team picks, a line says which lanes your team still needs and the best hero for each, like the enemy's line.
+
+### Changed
+- A cleaner, more modern look: fewer lines and borders, soft raised cards, rounded hero chips and pill-style lane switches.
+- Win rates read calmer: the arrow carries the colour, and a dash shows when a hero is about even.
+- When the hero data is busy, the page says so and keeps trying instead of showing an empty list. If it gives up, a Try again button appears.
+- Security update to the site's framework.
+
+### Removed
+- Help a teammate choose, replaced by the team needs line.
+
 ## [0.13.0] - 2026-11-16
 
 ### Added

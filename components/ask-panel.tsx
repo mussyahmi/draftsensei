@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Copy, Ellipsis, Loader2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn, surface } from '@/lib/utils';
 import { answerLines, type Line } from '@/lib/answer-text';
 import { buildBlocks, heroOf, itemOf, type Block } from '@/lib/icons';
 import { HEROES } from '@/lib/heroes';
 import { GameImage } from '@/components/game-image';
+import { InfoTip } from '@/components/tip';
 import { useT } from '@/components/lang';
 
 export type Answer = {
@@ -147,7 +148,8 @@ export function AskPanel({
           onClick={onAsk}
           disabled={loading || blocked !== null}
           size="lg"
-          className="flex-1 font-display text-base uppercase tracking-wide"
+          // A full-width bar on a phone; on a wide screen a button, not a banner.
+          className="flex-1 font-display text-base uppercase tracking-wide sm:max-w-sm"
         >
           {loading ? (
             <Loader2 className="size-4 animate-spin" />
@@ -203,7 +205,8 @@ export function AskPanel({
       {answer && showAnswer && !error && !collapsed && (
         <div
           className={cn(
-            'rounded-lg border border-border bg-card/60 p-3',
+            'p-3',
+            surface,
             stale && 'opacity-45',
           )}
         >
@@ -224,21 +227,23 @@ export function AskPanel({
                 // The six items side by side in buying order, name under icon.
                 <ol key={b} className="grid max-w-lg grid-cols-6 gap-2 py-1.5">
                   {block.items.map((name, k) => (
-                    <li key={k} className="relative flex flex-col items-center gap-1 text-center">
+                    <li key={k} className="relative flex min-w-0 flex-col items-center gap-1 text-center">
                       {baseline && !baseline.some((b) => squash(b) === squash(name)) && (
                         <span
                           aria-label={t.changedItem}
                           className="absolute -top-0.5 end-0 size-2.5 rounded-full bg-primary ring-2 ring-card"
                         />
                       )}
-                      {icons[name] ? (
-                        <GameImage src={icons[name]} className="size-10 sm:size-12" />
-                      ) : (
-                        <span className="grid size-10 place-items-center rounded-md bg-muted text-xs text-muted-foreground sm:size-12">
-                          {k + 1}
-                        </span>
-                      )}
-                      <span className="text-xs leading-tight">{name}</span>
+                      <InfoTip names={[name]} className="flex w-full flex-col items-center gap-1 text-center">
+                        {icons[name] ? (
+                          <GameImage src={icons[name]} className="size-10 sm:size-12" />
+                        ) : (
+                          <span className="grid size-10 place-items-center rounded-md bg-muted text-xs text-muted-foreground sm:size-12">
+                            {k + 1}
+                          </span>
+                        )}
+                        <span lang="en" className="w-full text-xs leading-tight break-words hyphens-auto">{name}</span>
+                      </InfoTip>
                     </li>
                   ))}
                 </ol>

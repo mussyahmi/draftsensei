@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { WinRate } from '@/components/win-rate';
 import { CLOSE, type LaneStrength } from '@/lib/best-lanes';
 import type { Lane } from '@/lib/draft';
-import { cn } from '@/lib/utils';
+import { cn, surface } from '@/lib/utils';
 
 type Props = {
   // The numbers are still on their way: the card holds its place in grey.
@@ -39,7 +39,7 @@ export function BestLanes({ loading, lanes, mine, selected, portraits, onLane }:
   const t = useT();
   if (loading) {
     return (
-      <section role="status" aria-label={t.heroLoading} className="space-y-3 rounded-lg border border-border bg-card/40 p-3">
+      <section role="status" aria-label={t.heroLoading} className={cn('space-y-3 p-3', surface)}>
         <div>
           <h3 className="font-display text-sm uppercase tracking-wide">{t.bestLanesTitle}</h3>
           <p className="text-xs text-muted-foreground">{t.bestLanesHint}</p>
@@ -69,7 +69,7 @@ export function BestLanes({ loading, lanes, mine, selected, portraits, onLane }:
   if (!lanes.length) return null;
   const close = lanes.length > 1 && lanes[0].win - lanes[1].win < CLOSE;
   return (
-    <section className="space-y-3 rounded-lg border border-border bg-card/40 p-3">
+    <section className={cn('space-y-3 p-3', surface)}>
       <div>
         <h3 className="font-display text-sm uppercase tracking-wide">{t.bestLanesTitle}</h3>
         <p className="text-xs text-muted-foreground">{close ? t.bestLanesClose : t.bestLanesHint}</p>
@@ -98,7 +98,7 @@ export function BestLanes({ loading, lanes, mine, selected, portraits, onLane }:
         ))}
       </ul>
       {mine.length > 0 && (
-        <div className="space-y-1 border-t border-border pt-3">
+        <div className="space-y-1 pt-3">
           <p className="text-xs text-muted-foreground">
             {t.bestLaneMine(mine[0].lane.toUpperCase())}
           </p>

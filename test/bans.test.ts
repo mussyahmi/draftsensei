@@ -76,11 +76,12 @@ test('an unknown rank falls back to all ranks', async () => {
   expect(urls[0]).toContain('rank=all');
 });
 
-test('the data source being down means no suggestions, not an error', async () => {
+test('the data source being down says busy, so the page keeps trying', async () => {
   vi.stubGlobal('fetch', async () => new Response('down', { status: 503 }));
   const res = await GET(new Request('http://x/api/bans'));
-  expect(res.status).toBe(200);
-  expect(await res.json()).toEqual([]);
+  expect(res.status).toBe(503);
+  expect(res.headers.get('cache-control')).toBe('no-store');
+  expect(await res.json()).toEqual({ error: 'busy' });
 });
 
 test('win rates are looked up by hero name', () => {

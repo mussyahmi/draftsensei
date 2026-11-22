@@ -9,7 +9,7 @@ import { banReason, suggestBans, threatGain, type MetaHero } from '@/lib/bans';
 import { LANES, type Lane } from '@/lib/draft';
 import { playsLane } from '@/lib/heroes';
 import { useT } from '@/components/lang';
-import { chipOff, chipOn, cn } from '@/lib/utils';
+import { cn, heroChip, segBar, segItem, segOff, segOn } from '@/lib/utils';
 
 type Props = {
   bans: string[];
@@ -81,17 +81,14 @@ export function BanList({ bans, unavailable, portraits, meta, onChange }: Props)
           <p className="text-xs text-muted-foreground">
             {suggested.some((m) => m.threat) ? t.suggestedBans : t.strongest}
           </p>
-          <div className="grid grid-cols-6 gap-1 sm:flex">
+          <div className={segBar}>
             {(['all', ...LANES.map((l) => l.key)] as const).map((key) => (
               <button
                 key={key}
                 type="button"
                 aria-pressed={lane === key}
                 onClick={() => setLane(key)}
-                className={cn(
-                  'min-h-9 rounded-md px-1 font-display text-xs uppercase tracking-wide sm:px-3',
-                  lane === key ? chipOn : chipOff,
-                )}
+                className={cn(segItem, lane === key ? segOn : segOff)}
               >
                 {key === 'all' ? t.allLanes : key}
               </button>
@@ -104,7 +101,7 @@ export function BanList({ bans, unavailable, portraits, meta, onChange }: Props)
                 type="button"
                 aria-label={t.ban(m.hero)}
                 onClick={() => onChange([...bans, m.hero])}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-dashed border-border py-0.5 ps-0.5 pe-3 text-sm hover:border-destructive hover:bg-secondary"
+                className={cn('inline-flex min-h-9 items-center gap-1.5 rounded-full py-0.5 ps-0.5 pe-3 text-sm hover:ring-destructive/50', heroChip)}
               >
                 {portraits[m.hero] ? (
                   <GameImage src={portraits[m.hero]!} className="size-7 rounded-full" />

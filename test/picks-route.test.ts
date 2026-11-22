@@ -54,10 +54,13 @@ test('an empty board with a list of mine ranks only that list', async () => {
   expect(ranked.map((r: { hero: string }) => r.hero)).toEqual(['Akai', 'Franco']);
 });
 
-test('an empty board with no win rates has nothing to rank', async () => {
+// An empty list would look like "no good hero", so the page says busy instead
+// and keeps trying.
+test('an empty board with no win rates says the data is busy', async () => {
   vi.stubGlobal('fetch', async () => new Response('down', { status: 503 }));
   const res = await post({ picks: { lane: 'roam', enemy: [], team: [], pool: [] } });
-  expect(await res.json()).toEqual([]);
+  expect(res.status).toBe(503);
+  expect(await res.json()).toEqual({ error: 'busy' });
 });
 
 test('a malformed board is refused', async () => {
@@ -65,11 +68,12 @@ test('a malformed board is refused', async () => {
   expect(res.status).toBe(400);
 });
 
-test('the data source being down means no picks, not an error', async () => {
+test('the data source being down says busy, not an empty list', async () => {
   vi.stubGlobal('fetch', async () => new Response('down', { status: 503 }));
   const res = await post({ picks: { lane: 'roam', enemy: ['Sun'], team: [], pool: [] } });
-  expect(res.status).toBe(200);
-  expect(await res.json()).toEqual([]);
+  expect(res.status).toBe(503);
+  expect(res.headers.get('cache-control')).toBe('no-store');
+  expect(await res.json()).toEqual({ error: 'busy' });
 });
 
 const ranked = { hero: 'Diggie', against: 0.03, alongside: 0.01, best: { enemy: 'Sun', gain: 0.031 } };

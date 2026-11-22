@@ -16,7 +16,8 @@ export async function GET(request: Request) {
   const rank = RANKS.find((r) => r.key === asked)?.key ?? 'all';
   const mine = params.getAll('mine').filter((h) => HEROES.includes(h)).slice(0, MOST_MINE);
   const meta = await loadMeta(rank).catch(() => null);
-  if (!meta) return NextResponse.json([], { headers: { 'cache-control': 'no-store' } });
+  // Busy rather than an empty list, so the page keeps trying and says so.
+  if (!meta) return NextResponse.json({ error: 'busy' }, { status: 503, headers: { 'cache-control': 'no-store' } });
   // One hero's counters failing costs that hero's threats, not the bans.
   const counters = (await Promise.allSettled(mine.map((h) => loadGains(h, 'counters', rank)))).flatMap((r, i) =>
     r.status === 'fulfilled' ? [[mine[i], r.value] as const] : [],

@@ -6,7 +6,8 @@ export const RETRY_DELAYS = [5_000, 10_000, 20_000, 40_000, 60_000, 60_000, 60_0
 /**
  * Loads now, then again on a widening delay until an answer is good enough or
  * the delays run out. Each answer is handed over, so a partial one still shows
- * in the meantime. Returns a function that stops it.
+ * in the meantime. Running out is reported, so the page can say so and offer
+ * to try again rather than go quiet. Returns a function that stops it.
  */
 export function retryUntil<T>(
   load: () => Promise<T>,
@@ -14,6 +15,7 @@ export function retryUntil<T>(
   done: (answer: T) => boolean,
   onAnswer: (answer: T) => void,
   delays: number[] = RETRY_DELAYS,
+  onGiveUp?: () => void,
 ): () => void {
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -23,7 +25,9 @@ export function retryUntil<T>(
       .then((answer) => {
         if (stopped) return;
         onAnswer(answer);
-        if (!done(answer) && i < delays.length) timer = setTimeout(() => attempt(i + 1), delays[i]);
+        if (done(answer)) return;
+        if (i < delays.length) timer = setTimeout(() => attempt(i + 1), delays[i]);
+        else onGiveUp?.();
       });
   };
   attempt(0);

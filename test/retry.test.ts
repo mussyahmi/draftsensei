@@ -45,3 +45,23 @@ test('once stopped it neither asks again nor hands over a late answer', async ()
   expect(load).toHaveBeenCalledTimes(1);
   expect(onAnswer).not.toHaveBeenCalled();
 });
+
+test('giving up is reported once, so the page can offer to try again', async () => {
+  vi.useFakeTimers();
+  const gaveUp = vi.fn();
+  retryUntil<string[]>(async () => [], [], (a) => a.length > 0, () => {}, [100, 100], gaveUp);
+  await settle(150);
+  expect(gaveUp).not.toHaveBeenCalled();
+  await settle(5000);
+  expect(gaveUp).toHaveBeenCalledTimes(1);
+});
+
+test('a good answer or a stop never reports giving up', async () => {
+  vi.useFakeTimers();
+  const gaveUp = vi.fn();
+  retryUntil<string[]>(async () => ['Nana'], [], (a) => a.length > 0, () => {}, [100], gaveUp);
+  const stop = retryUntil<string[]>(async () => [], [], (a) => a.length > 0, () => {}, [100], gaveUp);
+  stop();
+  await settle(5000);
+  expect(gaveUp).not.toHaveBeenCalled();
+});

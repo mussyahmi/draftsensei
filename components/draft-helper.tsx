@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { TriangleAlert } from 'lucide-react';
 import {
   isEmptyDraft,
+  LANES,
   moveToLane,
   buildPrompt,
   newDraft,
@@ -37,7 +38,8 @@ import {
   type Account,
 } from '@/lib/cloud';
 import { firebaseReady } from '@/lib/firebase';
-import { retryUntil } from '@/lib/retry';
+import { RETRY_DELAYS, retryUntil } from '@/lib/retry';
+import { DataTrouble, type Trouble } from '@/components/data-trouble';
 import { newer } from '@/lib/sync';
 import { AccountButton } from '@/components/account-button';
 import { AskPanel, type Answer } from '@/components/ask-panel';
@@ -47,7 +49,7 @@ import { YouCard } from '@/components/you-card';
 import { PickList } from '@/components/pick-list';
 import { DraftCheckCard } from '@/components/draft-check-card';
 import { PoolDialog } from '@/components/pool-dialog';
-import { TeammatePicks } from '@/components/teammate-picks';
+import { TeamNeeds } from '@/components/team-needs';
 import { ThreatLine } from '@/components/threat-line';
 import { WinRate } from '@/components/win-rate';
 import { BanList } from '@/components/ban-list';
@@ -57,6 +59,7 @@ import { PickSuggestions } from '@/components/pick-suggestions';
 import { isSettling, PATCH } from '@/lib/patch';
 import { HowTo } from '@/components/how-to';
 import { InstantBuild, type TopBuild } from '@/components/instant-build';
+import { HeroGuide } from '@/components/hero-guide';
 import type { Ranked } from '@/lib/matchups';
 import { ChangelogDialog } from '@/components/changelog-dialog';
 import { LikelyLine } from '@/components/likely-line';
@@ -121,6 +124,12 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
   // rates in My heroes. Empty until
   // loaded, or if the data source is down, in which case none are shown.
   const [meta, setMeta] = useState<MetaHero[]>([]);
+  // The data source can be busy for minutes: say so, and after a while offer
+  // to try again, rather than leave an empty space.
+  const [metaTrouble, setMetaTrouble] = useState<Trouble>(null);
+  const [metaTry, setMetaTry] = useState(0);
+  const [picksTrouble, setPicksTrouble] = useState<Trouble>(null);
+  const [picksTry, setPicksTry] = useState(0);
   const wins = winsBy(meta);
   // The best heroes for my lane as the board stands, from match data alone.
   const [instant, setInstant] = useState<Ranked[]>([]);
@@ -188,14 +197,23 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
     if (!hydrated) return;
     const query = new URLSearchParams({ rank: draft.rank });
     for (const hero of mine ? mine.split('|') : []) query.append('mine', hero);
-    // Comes back empty while the data source is rate-limiting.
-    return retryUntil<MetaHero[]>(
-      () => fetch(`/api/bans?${query}`).then((r) => (r.ok ? r.json() : [])),
-      [],
-      (m) => m.length > 0,
-      setMeta,
+    // Busy while the data source is rate-limiting. The last list stays up
+    // meanwhile, so a failed refresh never wipes what is on screen.
+    let got = false;
+    return retryUntil<MetaHero[] | null>(
+      () => fetch(`/api/bans?${query}`).then((r) => (r.ok ? r.json() : null)),
+      null,
+      (m) => m !== null && m.length > 0,
+      (m) => {
+        if (m === null || !m.length) return setMetaTrouble('busy');
+        got = true;
+        setMetaTrouble(null);
+        setMeta(m);
+      },
+      RETRY_DELAYS,
+      () => !got && setMetaTrouble('failed'),
     );
-  }, [hydrated, draft.rank, mine]);
+  }, [hydrated, draft.rank, mine, metaTry]);
 
   // What was last written, and when. Refs, because these are bookkeeping for
   // the save effects rather than anything the screen renders — and they are
@@ -267,28 +285,35 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
     const empty = !picks.enemy.length && !picks.team.length;
     const asked = `${picks.lane}|${picks.rank}`;
     let stop = () => {};
+    let got = false;
     const timer = setTimeout(() => {
-      stop = retryUntil<Ranked[]>(
+      stop = retryUntil<Ranked[] | null>(
         () =>
           fetch('/api/picks', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ picks }),
-          }).then((r) => (r.ok ? r.json() : [])),
-        [],
+          }).then((r) => (r.ok ? r.json() : null)),
+        null,
         // On an empty board, win rates alone are not yet the safe picks.
-        (ranked) => ranked.length > 0 && (!empty || ranked.some((r) => r.worst !== undefined)),
+        (ranked) => ranked !== null && ranked.length > 0 && (!empty || ranked.some((r) => r.worst !== undefined)),
         (ranked) => {
+          // Busy: keep the last heroes up and say so, rather than go blank.
+          if (ranked === null) return setPicksTrouble('busy');
+          got = true;
+          setPicksTrouble(null);
           setInstant(ranked);
           setPicksFor(asked);
         },
+        RETRY_DELAYS,
+        () => !got && setPicksTrouble('failed'),
       );
     }, 250);
     return () => {
       stop();
       clearTimeout(timer);
     };
-  }, [hydrated, picks]);
+  }, [hydrated, picks, picksTry]);
 
   // On a phone an answer lands out of sight: the AI's picks in the chips
   // above the lists, the AI's build low under its button. Bring each into
@@ -582,7 +607,7 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
         </span>
       </SiteHeader>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-4">
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-14 px-4 py-4">
         {undo && (
           <p role="status" className="flex items-center justify-between gap-2 rounded-md bg-card px-3 py-1 text-sm">
             {t.draftCleared}
@@ -619,7 +644,7 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
 
         {/* The steps follow the game's own draft: bans, then picks, then the
             build once the hero is locked in. */}
-        <section className="space-y-6 border-t border-border pt-8">
+        <section className="space-y-6">
           <PhaseTitle n={1} aside={`${draft.bans.length} / 10 · ${t.optional}`}>
             {t.bans}
           </PhaseTitle>
@@ -630,9 +655,23 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
             meta={meta}
             onChange={(bans) => setDraft((d) => ({ ...d, bans }))}
           />
+          {/* Only when there is no list to show: a refresh failing behind a
+              list already up changes nothing for the player. */}
+          {!meta.length && metaTrouble && (
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">{t.strongest}</p>
+              <DataTrouble
+                trouble={metaTrouble}
+                onRetry={() => {
+                  setMetaTrouble('busy');
+                  setMetaTry((n) => n + 1);
+                }}
+              />
+            </div>
+          )}
         </section>
 
-        <section className="space-y-6 border-t border-border pt-8">
+        <section className="space-y-6">
           <PhaseTitle n={2}>{t.picks}</PhaseTitle>
           {settling && <p className="text-xs text-primary">{t.patchSettling(PATCH.version)}</p>}
           {/* Above the lists, so a new pick never pushes them out of sight. */}
@@ -640,8 +679,14 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
             {/* A full team has no pick left to suggest. */}
             {!draft.myHero && counts.team < 5 && (
               <PickSuggestions
-                ranked={picksWaiting ? [] : instant}
+                // Heroes kept from an older board may since have been taken.
+                ranked={picksWaiting ? [] : instant.filter((r) => !taken.includes(r.hero))}
                 waiting={picksWaiting}
+                trouble={picksTrouble}
+                onRetry={() => {
+                  setPicksTrouble('busy');
+                  setPicksTry((n) => n + 1);
+                }}
                 heading={
                   // Said from the start, so the line does not change under
                   // the player while the numbers come in.
@@ -657,25 +702,6 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
               />
             )}
           </div>
-
-          {/* Open lanes keep going after my own pick: that is often when
-              teammates are still deciding. */}
-          {counts.team < 5 && (
-            <TeammatePicks
-              board={{
-                ...picks,
-                team: [...new Set([...picks.team, ...(draft.myHero ? [draft.myHero] : [])])],
-              }}
-              closed={[draft.myLane, ...draft.picks.team.map((p) => p.lane)]}
-              portraits={portraits}
-              onAdd={(hero, lane) =>
-                setDraft((d) => ({
-                  ...d,
-                  picks: { ...d.picks, team: [...d.picks.team, { hero, lane }] },
-                }))
-              }
-            />
-          )}
 
           <div className="grid gap-x-4 gap-y-8 sm:grid-cols-2">
             {SIDES.map((side) => (
@@ -735,6 +761,20 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
                     {gaps.map((gap) => t.gaps[gap]).join(' · ')}
                   </p>
                 )}
+                {/* My team's side of the enemy's "still needs" line: what is
+                    open, and the best hero for each, to tell a teammate. */}
+                {side === 'team' && expectEnemy && counts.team < 5 && (
+                  <TeamNeeds
+                    board={{
+                      ...picks,
+                      team: [...new Set([...picks.team, ...(draft.myHero ? [draft.myHero] : [])])],
+                    }}
+                    open={LANES.map((l) => l.key).filter(
+                      (l) => l !== draft.myLane && !draft.picks.team.some((p) => p.lane === l),
+                    )}
+                    portraits={portraits}
+                  />
+                )}
               </div>
             ))}
           </div>
@@ -768,7 +808,7 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
           )}
         </section>
 
-        <section ref={buildSectionRef} className="scroll-mt-4 space-y-6 border-t border-border pt-8">
+        <section ref={buildSectionRef} className="scroll-mt-4 space-y-6">
           <PhaseTitle n={3}>{t.myBuild}</PhaseTitle>
           <div className="max-w-sm space-y-2">
             <h3 className="font-display text-sm uppercase tracking-widest text-muted-foreground">
@@ -808,23 +848,32 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
             </p>
           )}
 
-          {/* One build on screen: the ranked one until the AI has adjusted it
-              for this enemy team, then the adjusted one in its place. */}
-          {top && !adjusted && <InstantBuild top={top} />}
+          {/* On a wide screen the build and how to play sit side by side, so
+              neither stretches into long lines. */}
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+            <div className="space-y-6">
+              {/* One build on screen: the ranked one until the AI has adjusted it
+                  for this enemy team, then the adjusted one in its place. */}
+              {top && !adjusted && <InstantBuild top={top} />}
 
-          <div ref={buildRef} className="scroll-mt-4">
-            <AskPanel
-              label={top ? t.adjustBuild : t.suggestBuild}
-              // A build is for a hero; without one there is nothing to ask.
-              blocked={draft.myHero ? null : t.pickHeroFirst}
-              baseline={top?.build.items}
-              prompt={prompts.build}
-              answer={answers.build}
-              loading={loading.build}
-              error={errors.build?.(t) ?? null}
-              portraits={portraits}
-              onAsk={askBuild}
-            />
+              <div ref={buildRef} className="scroll-mt-4">
+                <AskPanel
+                  label={top ? t.adjustBuild : t.suggestBuild}
+                  // A build is for a hero; without one there is nothing to ask.
+                  blocked={draft.myHero ? null : t.pickHeroFirst}
+                  baseline={top?.build.items}
+                  prompt={prompts.build}
+                  answer={answers.build}
+                  loading={loading.build}
+                  error={errors.build?.(t) ?? null}
+                  portraits={portraits}
+                  onAsk={askBuild}
+                />
+              </div>
+            </div>
+
+            {/* Read on the loading screen: how to play the hero just locked in. */}
+            {draft.myHero && <HeroGuide hero={draft.myHero} />}
           </div>
         </section>
       </main>

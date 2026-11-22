@@ -15,6 +15,9 @@ export async function POST(request: Request) {
   }
   const picks = picksFrom((body as { picks?: unknown } | null)?.picks);
   if (!picks) return NextResponse.json({ error: 'No board to rank.' }, { status: 400 });
-  const { ranked } = await rankedFor(picks, INSTANT_PICKS).catch(() => ({ ranked: [] }));
+  const { ranked, missing } = await rankedFor(picks, INSTANT_PICKS).catch(() => ({ ranked: [], missing: true }));
+  // An empty list would read as "no good hero". Busy tells the page to keep
+  // trying and say so.
+  if (missing) return NextResponse.json({ error: 'busy' }, { status: 503, headers: { 'cache-control': 'no-store' } });
   return NextResponse.json(ranked);
 }

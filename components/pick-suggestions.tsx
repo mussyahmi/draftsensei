@@ -1,12 +1,13 @@
 'use client';
 
 import { GameImage } from '@/components/game-image';
+import { DataTrouble, type Trouble } from '@/components/data-trouble';
 import { PatchMark } from '@/components/patch-mark';
 import { Skeleton } from '@/components/ui/skeleton';
 import { pickReason, type Ranked } from '@/lib/matchups';
 import { tellingFills } from '@/lib/team-balance';
 import { useT } from '@/components/lang';
-import { cn } from '@/lib/utils';
+import { cn, heroChip } from '@/lib/utils';
 
 // Three fill a phone's screen with one chip a row; a wider screen fits more.
 const SHOWN_ON_PHONE = 3;
@@ -23,18 +24,30 @@ type Props = {
   heading?: string;
   // No answer has come yet: grey chips hold the place.
   waiting?: boolean;
+  // The data source is busy (still trying) or gave up (offer to try again).
+  trouble?: Trouble;
+  onRetry?: () => void;
   portraits: Record<string, string | null>;
   onPick: (hero: string) => void;
 };
 
 // The best few heroes for my lane as the board stands, shown the moment a
 // pick goes in. Tapping one makes it mine.
-export function PickSuggestions({ ranked, ai, heading, waiting, portraits, onPick }: Props) {
+export function PickSuggestions({ ranked, ai, heading, waiting, trouble = null, onRetry = () => {}, portraits, onPick }: Props) {
   const t = useT();
   const instant = ranked.slice(0, SHOWN_WIDE);
   const chips = ai?.length
     ? ai.map((a) => ({ hero: a.hero, note: a.reason, data: ranked.find((r) => r.hero === a.hero) }))
     : instant.map((r) => ({ hero: r.hero, note: '', data: r }));
+  // Stopped trying with nothing to show: say so, with a way to try again.
+  if (!chips.length && trouble === 'failed') {
+    return (
+      <div className="space-y-2">
+        <p className="text-xs text-muted-foreground">{heading ?? t.bestForLane}</p>
+        <DataTrouble trouble={trouble} onRetry={onRetry} />
+      </div>
+    );
+  }
   if (!chips.length && waiting) {
     return (
       <div role="status" aria-label={t.heroLoading} className="space-y-2">
@@ -44,7 +57,7 @@ export function PickSuggestions({ ranked, ai, heading, waiting, portraits, onPic
             <span
               key={i}
               className={cn(
-                'min-h-9 items-center gap-1.5 rounded-2xl border border-dashed border-border py-0.5 ps-0.5 pe-3',
+                'min-h-9 items-center gap-1.5 rounded-2xl bg-secondary/40 py-0.5 ps-0.5 pe-3',
                 i >= SHOWN_ON_PHONE ? 'hidden sm:inline-flex' : 'inline-flex',
               )}
             >
@@ -53,6 +66,7 @@ export function PickSuggestions({ ranked, ai, heading, waiting, portraits, onPic
             </span>
           ))}
         </div>
+        <DataTrouble trouble={trouble} onRetry={onRetry} />
       </div>
     );
   }
@@ -81,7 +95,8 @@ export function PickSuggestions({ ranked, ai, heading, waiting, portraits, onPic
               aria-label={t.pickHero(hero)}
               onClick={() => onPick(hero)}
               className={cn(
-                'relative min-h-9 items-center gap-1.5 rounded-2xl border border-dashed border-border py-0.5 ps-0.5 pe-3 text-start text-sm hover:border-primary hover:bg-secondary',
+                'relative min-h-9 items-center gap-1.5 rounded-2xl py-0.5 ps-0.5 pe-3 text-start text-sm hover:ring-primary/50',
+                heroChip,
                 !ai?.length && i >= SHOWN_ON_PHONE ? 'hidden sm:inline-flex' : 'inline-flex',
               )}
             >
@@ -112,6 +127,8 @@ export function PickSuggestions({ ranked, ai, heading, waiting, portraits, onPic
           );
         })}
       </div>
+      {/* Older chips stay up while a newer board's answer is still coming. */}
+      <DataTrouble trouble={trouble} onRetry={onRetry} />
     </div>
   );
 }

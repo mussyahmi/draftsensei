@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { GameImage } from '@/components/game-image';
 import { PatchMark } from '@/components/patch-mark';
 import { InstantBuild, type TopBuild } from '@/components/instant-build';
+import { HeroGuide } from '@/components/hero-guide';
 import { AccountButton } from '@/components/account-button';
 import { BestLanes } from '@/components/best-lanes';
 import { ChangelogDialog } from '@/components/changelog-dialog';
@@ -27,9 +28,10 @@ import { signInWithGoogle, signOutOfGoogle, watchAccount, type Account } from '@
 import { firebaseReady } from '@/lib/firebase';
 import { STRINGS, langFor, type Lang, type Strings } from '@/lib/i18n';
 import { loadDraft, loadPool, savePool, saveDraft } from '@/lib/storage';
-import { retryUntil } from '@/lib/retry';
+import { RETRY_DELAYS, retryUntil } from '@/lib/retry';
+import { DataTrouble, type Trouble } from '@/components/data-trouble';
 import { countVisit } from '@/lib/visit';
-import { chipOff, chipOn, cn } from '@/lib/utils';
+import { chipOff, chipOn, cn, segBar, segItem, segOff, segOn, surface } from '@/lib/utils';
 
 type SortKey = 'win' | 'ban' | 'pick';
 
@@ -45,13 +47,13 @@ const ROW = 'grid grid-cols-[1fr_repeat(3,3.25rem)_1rem] items-center gap-1 px-3
 // Grey stand-ins in the shape of what is coming, so the page does not jump.
 function ListLoading({ label }: { label: string }) {
   return (
-    <div role="status" aria-label={label} className="rounded-lg border border-border">
+    <div role="status" aria-label={label} className={surface}>
       <div className={cn(ROW, 'min-h-10')}>
         <Skeleton className="h-3 w-16" />
       </div>
       <ul>
         {Array.from({ length: 8 }, (_, i) => (
-          <li key={i} className={cn(ROW, 'min-h-11 border-t border-border py-1.5')}>
+          <li key={i} className={cn(ROW, 'min-h-11 py-1.5')}>
             <span className="flex items-center gap-2">
               <Skeleton className="size-8 shrink-0 rounded-full" />
               <Skeleton className="h-3 w-24" />
@@ -184,7 +186,7 @@ function HeroPanel({
   const change = patchChange(hero);
 
   return (
-    <div className="space-y-4 border-t border-border bg-card/60 p-3">
+    <div className="space-y-4 p-3">
       <div className="flex flex-wrap items-center gap-1.5">
         {lanes.length === 1 && <span className="text-sm text-muted-foreground">{t.heroPlays(lane.toUpperCase())}</span>}
         {lanes.length > 1 &&
@@ -237,6 +239,7 @@ function HeroPanel({
       )}
 
       {shownBuild?.value && <InstantBuild top={shownBuild.value} wide />}
+      <HeroGuide hero={hero} />
     </div>
   );
 }
@@ -251,6 +254,9 @@ export function HeroesPage({ releases }: { releases: Release[] }) {
   const [ready, setReady] = useState(false);
   // With when the server fetched them, and when they arrived here, for how fresh they are.
   const [meta, setMeta] = useState<{ rank: Rank; heroes: MetaHero[]; at: number | null; seen: number } | null>(null);
+  // For the rank asked about: the data source still busy, or given up on.
+  const [trouble, setTrouble] = useState<{ rank: Rank; trouble: Trouble } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [portraits, setPortraits] = useState<Record<string, string | null>>({});
   const [lane, setLane] = useState<Lane | 'all'>('all');
   const [sort, setSort] = useState<{ key: SortKey; down: boolean }>({ key: 'win', down: true });
@@ -289,18 +295,26 @@ export function HeroesPage({ releases }: { releases: Release[] }) {
 
   useEffect(() => {
     if (!ready) return;
-    type Answer = { heroes: MetaHero[]; at: number | null };
+    type Answer = { heroes: MetaHero[]; at: number | null } | null;
+    let got = false;
     return retryUntil<Answer>(
       () =>
-        fetch(`/api/bans?rank=${rank}`).then(async (r) => ({
-          heroes: r.ok ? await r.json() : [],
-          at: Number(r.headers.get('x-data-at')) || null,
-        })),
-      { heroes: [], at: null },
-      (answer) => answer.heroes.length > 0,
-      (answer) => setMeta({ rank, ...answer, seen: Date.now() }),
+        fetch(`/api/bans?rank=${rank}`).then(async (r) =>
+          r.ok ? { heroes: await r.json(), at: Number(r.headers.get('x-data-at')) || null } : null,
+        ),
+      null,
+      (answer) => answer !== null && answer.heroes.length > 0,
+      (answer) => {
+        // Busy: keep the loading rows up and say so.
+        if (answer === null) return setTrouble({ rank, trouble: 'busy' });
+        got = true;
+        setTrouble(null);
+        setMeta({ rank, ...answer, seen: Date.now() });
+      },
+      RETRY_DELAYS,
+      () => !got && setTrouble({ rank, trouble: 'failed' }),
     );
-  }, [ready, rank]);
+  }, [ready, rank, attempt]);
 
   // Stamped as an edit, so an older copy in the account does not replace it.
   const saveSettings = (change: { lang?: Lang; rank?: Rank }) => {
@@ -314,6 +328,7 @@ export function HeroesPage({ releases }: { releases: Release[] }) {
   };
 
   const heroes = meta?.rank === rank ? meta.heroes : null;
+  const shownTrouble = trouble?.rank === rank ? trouble.trouble : null;
   const fresh = meta?.rank === rank && meta.at ? { at: meta.at, seen: meta.seen } : null;
   const freshness = [
     PATCH.version && t.dataPatch(PATCH.version),
@@ -372,16 +387,29 @@ export function HeroesPage({ releases }: { releases: Release[] }) {
         </Link>
       </SiteHeader>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-4 py-4">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-4">
+        {/* A list of names and three numbers needs no more width than this;
+            wider just puts a gap between a name and its numbers. */}
+        <div className="max-w-3xl space-y-4">
         <div>
           <h2 className="font-display text-lg uppercase tracking-wide">{t.heroesTitle}</h2>
           <p className="text-sm text-muted-foreground">{t.heroesHint}</p>
           {/* The hint above already says it is this week's games. */}
           {freshness && <p className="mt-1 text-xs text-muted-foreground">{freshness}</p>}
           {settling && <p className="mt-1 text-sm text-primary">{t.patchSettling(PATCH.version)}</p>}
+          {/* Up top, where it is seen at once, not below the filters. */}
+          <div className="mt-2 empty:hidden">
+            <DataTrouble
+              trouble={heroes ? null : shownTrouble}
+              onRetry={() => {
+                setTrouble({ rank, trouble: 'busy' });
+                setAttempt((n) => n + 1);
+              }}
+            />
+          </div>
         </div>
 
-        <BestLanes loading={!heroes} lanes={lanes} mine={mine} selected={lane} portraits={portraits} onLane={setLane} />
+        <BestLanes loading={!heroes && shownTrouble !== 'failed'} lanes={lanes} mine={mine} selected={lane} portraits={portraits} onLane={setLane} />
 
         <div className="grid gap-2 sm:grid-cols-2">
           <Input
@@ -413,38 +441,38 @@ export function HeroesPage({ releases }: { releases: Release[] }) {
           </label>
         </div>
 
-        <div className="grid grid-cols-6 gap-1 sm:flex">
-          {(['all', ...LANES.map((l) => l.key)] as const).map((key) => (
+        {/* The lane filter and the patch filter narrow the same list, so they
+            share a row. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className={segBar}>
+            {(['all', ...LANES.map((l) => l.key)] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={lane === key}
+                onClick={() => setLane(key)}
+                className={cn(segItem, lane === key ? segOn : segOff)}
+              >
+                {key === 'all' ? t.allLanes : key}
+              </button>
+            ))}
+          </div>
+          {patchCount > 0 && (
             <button
-              key={key}
               type="button"
-              aria-pressed={lane === key}
-              onClick={() => setLane(key)}
-              className={cn(
-                'min-h-9 rounded-md px-1 font-display text-xs uppercase tracking-wide sm:px-3',
-                lane === key ? chipOn : chipOff,
-              )}
+              aria-pressed={patchOnly}
+              onClick={() => setPatchOnly((on) => !on)}
+              className={cn('min-h-10 rounded-lg px-3 text-xs', patchOnly ? chipOn : chipOff)}
             >
-              {key === 'all' ? t.allLanes : key}
+              {t.patchOnly(patchCount)}
             </button>
-          ))}
+          )}
         </div>
 
-        {patchCount > 0 && (
-          <button
-            type="button"
-            aria-pressed={patchOnly}
-            onClick={() => setPatchOnly((on) => !on)}
-            className={cn('min-h-9 rounded-md px-3 text-xs', patchOnly ? chipOn : chipOff)}
-          >
-            {t.patchOnly(patchCount)}
-          </button>
-        )}
-
-        {!heroes && <ListLoading label={t.heroLoading} />}
+        {!heroes && shownTrouble !== 'failed' && <ListLoading label={t.heroLoading} />}
         {heroes && !heroes.length && <p className="text-sm text-muted-foreground">{t.heroNoData}</p>}
         {heroes && heroes.length > 0 && (
-          <div className="rounded-lg border border-border">
+          <div className={surface}>
             {/* The titles stay in view down all 133 rows. */}
             <div className={cn(ROW, 'sticky top-0 z-10 rounded-t-lg bg-card')}>
               <span className="text-xs text-muted-foreground">
@@ -472,7 +500,7 @@ export function HeroesPage({ releases }: { releases: Release[] }) {
             </div>
             <ul>
               {shown.map((m) => (
-                <li key={m.hero} className={cn('border-t border-border', open === m.hero && 'bg-card/60')}>
+                <li key={m.hero} className={cn(open === m.hero && 'bg-secondary/40')}>
                   <button
                     type="button"
                     aria-expanded={open === m.hero}
@@ -511,6 +539,7 @@ export function HeroesPage({ releases }: { releases: Release[] }) {
             </ul>
           </div>
         )}
+        </div>
       </main>
 
       <ChangelogDialog open={changelogOpen} onOpenChange={setChangelogOpen} releases={releases} />
