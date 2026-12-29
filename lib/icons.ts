@@ -5,7 +5,10 @@
 // the name is whatever comes before. A dash stays, because the shop writes a
 // blessed boots as "Tough Boots - Encourage".
 const nameOf = (text: string) => {
-  const name = text.replace(/\*\*/g, '').split(/\s*[(:]/)[0].trim();
+  const name = text
+    .replace(/\*\*/g, '')
+    .split(/\s*[(:]/)[0]
+    .trim();
   return name || null;
 };
 
@@ -31,7 +34,10 @@ export function itemOf(line: string): string | null {
 // with, once any number, bullet or bold markers are out of the way. A reason
 // that mentions a hero further in is not about that hero.
 export function heroOf(line: string, heroes: string[]): string | null {
-  const text = line.replace(/\*\*/g, '').replace(/^\s*(?:[*-]\s+)?(?:\d+[.)]\s+)?/, '').toLowerCase();
+  const text = line
+    .replace(/\*\*/g, '')
+    .replace(/^\s*(?:[*-]\s+)?(?:\d+[.)]\s+)?/, '')
+    .toLowerCase();
   let found: string | null = null;
   for (const hero of heroes) {
     const name = hero.toLowerCase();
@@ -88,7 +94,10 @@ export function picksOf(text: string, heroes: string[]): { hero: string; reason:
   const picks: { hero: string; reason: string }[] = [];
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
-    const clean = line.replace(/\*\*/g, '').replace(/^\s*(?:[*-]\s+)?(?:\d+[.)]\s+)?/, '').trim();
+    const clean = line
+      .replace(/\*\*/g, '')
+      .replace(/^\s*(?:[*-]\s+)?(?:\d+[.)]\s+)?/, '')
+      .trim();
     const hero = heroOf(line, heroes);
     const rest = hero ? clean.slice(hero.length) : '';
     const last = picks[picks.length - 1];
@@ -103,4 +112,38 @@ export function picksOf(text: string, heroes: string[]): { hero: string; reason:
     picks.push({ hero, reason: rest.replace(/^\s*[:\-\u2013\u2014]\s*/, '').trim() });
   }
   return picks;
+}
+
+const isBoots = (name: string) => /boots|shoes/i.test(name);
+const same = (a: string, b: string) =>
+  a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * A build has one pair of boots. When Gemini wants different boots for this
+ * enemy team, it sometimes slots them in for another item and keeps the old
+ * pair. The new boots then take the old pair's place, and the item they
+ * pushed out of the shown build comes back to its slot; with no shown build
+ * to bring one back from, the extra line just goes.
+ */
+export function oneBoots(text: string, shown: string[] = []): string {
+  const lines = text.split('\n');
+  const items = lines.flatMap((line, i) => (itemLine(line) ? [{ i, name: itemOf(line) ?? '' }] : []));
+  const boots = items.flatMap((it, slot) => (isBoots(it.name) ? [{ ...it, slot }] : []));
+  if (boots.length < 2) return text;
+  // Without a shown build there is no telling the new pair from the old.
+  const fresh = shown.length ? boots.filter((b) => !shown.some((s) => same(s, b.name))) : [];
+  const keep = fresh.at(-1) ?? boots[0];
+  const prefix = (line: string) => line.match(/^\s*(?:[*-]\s+)?\d+[.)]\s+/)?.[0] ?? '';
+  const named = new Set(items.map((it) => it.name.toLowerCase()));
+  const drop = new Set<number>();
+  const [first, ...rest] = boots;
+  if (keep !== first) lines[first.i] = prefix(lines[first.i]) + lines[keep.i].slice(prefix(lines[keep.i]).length);
+  for (const b of rest) {
+    const back = shown[b.slot];
+    if (back && !isBoots(back) && !named.has(back.toLowerCase())) {
+      lines[b.i] = prefix(lines[b.i]) + back;
+      named.add(back.toLowerCase());
+    } else drop.add(b.i);
+  }
+  return lines.filter((_, i) => !drop.has(i)).join('\n');
 }

@@ -215,6 +215,7 @@ export function buildPrompt(draft: Draft) {
     '- second line: Emblem: <name> (<its 3 talents>)',
     '- 6 items, numbered 1 to 6, names only, no other notes',
     '- order them by when to buy',
+    '- exactly one pair of boots',
     ...(blessing ? [`- boots first, and name which ${blessing} to put on them`] : []),
     '',
     asked,

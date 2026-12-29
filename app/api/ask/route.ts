@@ -11,6 +11,7 @@ import {
 import { loadBuilds, loadCatalog } from '@/lib/arena';
 import { loadTopBuild } from '@/lib/top-build';
 import { buildLines } from '@/lib/builds';
+import { oneBoots } from '@/lib/icons';
 import { LANES, RANKS } from '@/lib/draft';
 import { matchupData, picksFrom } from '@/lib/matchups';
 import { countAsk } from '@/lib/quota-store';
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
   // The Academy knows which builds actually win for this hero in this lane.
   // Hand Gemini the best few so it keeps their core and adapts the rest.
   const myLane = LANES.find((l) => l.key === lane)?.key;
+  let shownItems: string[] = [];
   if (build === true && typeof hero === 'string' && hero && myLane) {
     const myRank = RANKS.find((r) => r.key === rank)?.key ?? 'all';
     // When the page already shows a build, the answer adjusts that one, so
@@ -69,6 +71,7 @@ export async function POST(request: Request) {
     const shown = await loadTopBuild(hero, myLane, myRank).catch(() => null);
     const lines = shown ? [] : buildLines(await loadBuilds(hero, myLane, myRank).catch(() => []));
     if (shown) {
+      shownItems = shown.items;
       asking = [
         asking,
         '',
@@ -76,6 +79,7 @@ export async function POST(request: Request) {
         `${shown.spell}, ${shown.emblem} emblem (${shown.talents.join(', ')})`.toLowerCase(),
         `items: ${shown.items.join(', ')}`.toLowerCase(),
         'adjust it for this enemy team: keep its battle spell, emblem and talents, keep every item that still fits, and swap only the items this enemy team calls for',
+        'it has one pair of boots: if this enemy team calls for other boots, they replace those boots, never another item',
         'once all 6 items are listed, for each item you swapped in, add one line with no number or bullet, as item name: the enemy it is for, 6 words max; no such line for an item you kept',
       ].join('\n');
     } else if (lines.length) {
@@ -120,7 +124,7 @@ export async function POST(request: Request) {
     try {
       const response = await ask(true);
       if (response.ok) {
-        const text = extractText((await response.json()) as GeminiPayload).trim();
+        const text = oneBoots(extractText((await response.json()) as GeminiPayload).trim(), shownItems);
         if (text) return NextResponse.json({ text, model, searched: true, used: await countAsk() });
       }
     } catch {
@@ -147,7 +151,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const text = extractText((await response.json()) as GeminiPayload).trim();
+  const said = extractText((await response.json()) as GeminiPayload).trim();
+  // Two pairs of boots is never a build, whatever Gemini says.
+  const text = build === true ? oneBoots(said, shownItems) : said;
   if (!text) {
     return NextResponse.json({ error: 'Gemini answered with nothing.' }, { status: 502 });
   }

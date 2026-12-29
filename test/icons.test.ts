@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { buildBlocks, itemOf, picksOf } from '../lib/icons';
+import { buildBlocks, itemOf, picksOf, oneBoots } from '../lib/icons';
 
 test('a numbered build line gives the item name without its tag', () => {
   expect(itemOf('1. Tough Boots (Core)')).toBe('Tough Boots');
@@ -44,7 +44,7 @@ test('consecutive item lines gather into one row; everything else stays a line',
     'Battle Spell: Flicker',
     '1. Tough Boots - Favor (Core)',
     '- 2. Dominance Ice (Core)',
-    '3. Athena\'s Shield (Situational)',
+    "3. Athena's Shield (Situational)",
     '* Which lane to help first: Mid lane',
   ].join('\n');
   expect(buildBlocks(text)).toEqual([
@@ -59,7 +59,8 @@ test('an answer with no item lines is all lines', () => {
 });
 
 test('a pick answer becomes chips: each hero line with its reason', () => {
-  const text = 'Here are my picks:\n1. **Aurora**: Synergizes wonderfully with Kaja.\n- Gord - Effectively punishes Ling.\nVexana: Outmatches Xavier directly.\nAurora: again';
+  const text =
+    'Here are my picks:\n1. **Aurora**: Synergizes wonderfully with Kaja.\n- Gord - Effectively punishes Ling.\nVexana: Outmatches Xavier directly.\nAurora: again';
   expect(picksOf(text, ['Aurora', 'Gord', 'Vexana', 'Kaja'])).toEqual([
     { hero: 'Aurora', reason: 'Synergizes wonderfully with Kaja.' },
     { hero: 'Gord', reason: 'Effectively punishes Ling.' },
@@ -85,7 +86,10 @@ test('a reason under the name may open with an enemy, and is not taken for a pic
 
 test('a bare list of names stays a list, and a same line reason stays put', () => {
   const heroes = ['Khufra', 'Chip'];
-  expect(picksOf('Khufra\nChip', heroes)).toEqual([{ hero: 'Khufra', reason: '' }, { hero: 'Chip', reason: '' }]);
+  expect(picksOf('Khufra\nChip', heroes)).toEqual([
+    { hero: 'Khufra', reason: '' },
+    { hero: 'Chip', reason: '' },
+  ]);
   expect(picksOf('Khufra: stops dashes\nChip: fast help', heroes)).toEqual([
     { hero: 'Khufra', reason: 'stops dashes' },
     { hero: 'Chip', reason: 'fast help' },
@@ -93,7 +97,9 @@ test('a bare list of names stays a list, and a same line reason stays put', () =
 });
 
 test('a heading before the first hero is ignored', () => {
-  expect(picksOf('Here are my picks:\nKhufra: stops dashes', ['Khufra'])).toEqual([{ hero: 'Khufra', reason: 'stops dashes' }]);
+  expect(picksOf('Here are my picks:\nKhufra: stops dashes', ['Khufra'])).toEqual([
+    { hero: 'Khufra', reason: 'stops dashes' },
+  ]);
 });
 
 test('an emblem written with the word emblem still gives its name', () => {
@@ -122,11 +128,57 @@ test('reasons written between items wait until the row of items is finished', ()
 });
 
 test('reasons after the items stay after them, ahead of the tips', () => {
-  const text = ['1. Thunder Belt', '2. Antique Cuirass', 'Antique Cuirass: for Lancelot', 'Help first: Aulus'].join('\n');
+  const text = ['1. Thunder Belt', '2. Antique Cuirass', 'Antique Cuirass: for Lancelot', 'Help first: Aulus'].join(
+    '\n',
+  );
   expect(buildBlocks(text)).toEqual([{ items: ['Thunder Belt', 'Antique Cuirass'] }, { line: 2 }, { line: 3 }]);
 });
 
 test('a line that merely mentions an item is not taken for its reason', () => {
   const text = ['1. Thunder Belt', 'Win condition: rush Thunder Belt early', '2. Immortality'].join('\n');
   expect(buildBlocks(text)).toEqual([{ items: ['Thunder Belt'] }, { line: 1 }, { items: ['Immortality'] }]);
+});
+
+const answer = (items: string[]) =>
+  [
+    'Battle spell: Revitalize',
+    'Emblem: Support (Agility)',
+    ...items.map((it, i) => `${i + 1}. ${it}`),
+    'Tough Boots - Encourage: Kimmy crowd control.',
+  ].join('\n');
+const shown = ['Rapid Boots - Encourage', 'Thunder Belt', 'Radiant Armor', 'Dominance Ice', 'Oracle', 'Immortality'];
+
+test('a second pair of boots takes the place of the first, and the item it pushed out comes back', () => {
+  const text = answer([
+    'Rapid Boots - Encourage',
+    'Thunder Belt',
+    'Tough Boots - Encourage',
+    'Dominance Ice',
+    "Athena's Shield",
+    'Immortality',
+  ]);
+  expect(oneBoots(text, shown)).toBe(
+    answer([
+      'Tough Boots - Encourage',
+      'Thunder Belt',
+      'Radiant Armor',
+      'Dominance Ice',
+      "Athena's Shield",
+      'Immortality',
+    ]),
+  );
+});
+
+test('with nothing to bring back, the extra boots line goes', () => {
+  const text = answer(['Rapid Boots', 'Thunder Belt', 'Tough Boots', 'Oracle']);
+  expect(
+    oneBoots(text)
+      .split('\n')
+      .filter((l) => /^\d/.test(l)),
+  ).toEqual(['1. Rapid Boots', '2. Thunder Belt', '4. Oracle']);
+});
+
+test('one pair of boots is left alone', () => {
+  const text = answer(shown);
+  expect(oneBoots(text, shown)).toBe(text);
 });

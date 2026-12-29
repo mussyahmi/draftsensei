@@ -6,7 +6,7 @@ the steps before each deploy.
 
 ## Unreleased
 
-## [0.14.0] - 2026-11-22
+## [0.14.0] - 2026-12-29
 
 ### Added
 - Tap or hover any item, battle spell or emblem in a build to read what it does: its stats and its passive.
@@ -18,6 +18,9 @@ the steps before each deploy.
 - Win rates read calmer: the arrow carries the colour, and a dash shows when a hero is about even.
 - When the hero data is busy, the page says so and keeps trying instead of showing an empty list. If it gives up, a Try again button appears.
 - Security update to the site's framework.
+
+### Fixed
+- Ask could suggest two pairs of boots when it swapped in boots for this enemy team. A build now always has one pair: the new boots replace the old ones.
 
 ### Removed
 - Help a teammate choose, replaced by the team needs line.
