@@ -64,14 +64,14 @@ export function InstantBuild({ top, wide }: { top: TopBuild; wide?: boolean }) {
       {build.items.length > 0 && (
         <>
           <p className="pt-1 text-xs text-muted-foreground">{t.buildItems}</p>
-          <ol className="grid grid-cols-6 gap-2">
+          <ol className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-6 sm:gap-y-2">
             {build.items.map((item) => (
               <li key={item} className="min-w-0">
                 <InfoTip names={[item]} className="flex w-full flex-col items-center gap-1 text-center">
                   {icons[item] ? (
-                    <GameImage src={icons[item]!} className="size-10 sm:size-12" />
+                    <GameImage src={icons[item]!} className="size-12" />
                   ) : (
-                    <span className="size-10 rounded-md bg-muted sm:size-12" />
+                    <span className="size-12 rounded-md bg-muted" />
                   )}
                   <span lang="en" className="w-full text-xs leading-tight break-words hyphens-auto">
                     {item}

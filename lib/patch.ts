@@ -15,61 +15,83 @@ export type Patch = {
   heroes: Record<string, { change: PatchChange; note?: string }>;
 };
 
-// Patch 2.2.23, from mlbbhub.com/patch-notes/original/2.2.23 (a fan site
-// that reprints the game's notes; the official ones were not to hand). Each
-// note keeps the notes' own wording, trimmed to what changed, without the
-// reasons. Kagura's change is only a visual indicator, so she is left out:
-// nothing about how she plays is different.
+// Patch 2.2.38 (16 Dec, the Season 43 patch) and its 2.2.38a hotfix
+// (24 Dec), from mlbbhub.com/patch-notes/original/<version> (a fan site that
+// reprints the game's notes; the official ones were not to hand). Both are on
+// the live game, so the marks cover both. Each note keeps the notes' own
+// wording, trimmed to what changed, without the reasons; "the benefits of
+// raising skill levels" is the patch's EXP Lane change. Left out, because they
+// change nothing about how the hero plays: Angela's minimap marker, Fredrinn's
+// role label and a Lukas bug fix. The new hero Dori has no mark: there is
+// nothing she changed from.
 export const PATCH: Patch = {
-  version: '2.2.23',
-  date: '2026-11-11',
+  version: '2.2.38a',
+  date: '2026-12-24',
   heroes: {
-    'Popol and Kupa': {
-      change: 'adjust',
-      note: 'Revamped. Enhanced their coordinated attacks and enabled Popol to ride Kupa to pursue enemies or retreat. Enhanced Kupa\'s scaling and HP Regen.',
-    },
-    Xavier: {
-      change: 'buff',
-      note: 'Shifted the damage of Skill 2 (Mystic Barrier) to the activation of Mystic Field. Smoothed out the feel of his skills to improve his mobility.',
-    },
-    Lunox: {
-      change: 'buff',
-      note: 'Adjusted her Passive. Increased the early-game damage of Skill 2 and improved the control feel of her Ultimate.',
-    },
-    Freya: {
-      change: 'buff',
-      note: 'Increased her strength outside of her Ultimate while reducing how frequently she can use it.',
-    },
-    Aldous: {
-      change: 'buff',
-      note: 'Reduced his downtime between trades during the laning phase and increased his late-game Damage Reduction.',
-    },
-    Kaja: {
-      change: 'buff',
-      note: 'Enemies now have more time to leave the area before his Ultimate takes effect, but can no longer use Control Immunity skills to avoid it. More ways to stay in his Soaring state longer, and more mobility while Soaring.',
-    },
+    Ruby: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Argus: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Uranus: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Lukas: { change: 'buff', note: 'Increased his early-game damage.' },
+    Aldous: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    'X.Borg': { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Silvanna: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    'Yu Zhong': { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Phoveus: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Edith: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Arlott: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Sora: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Alice: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Zilong: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Chou: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    'Lapu-Lapu': { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Jawhead: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Thamuz: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Minsitthar: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Guinevere: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Esmeralda: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Terizla: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Benedetta: { change: 'buff', note: 'Increased the benefits of raising skill levels.' },
+    Lancelot: { change: 'buff', note: 'Reduced his mobility skill cooldowns and increased mid-game damage output.' },
     Melissa: {
       change: 'buff',
-      note: 'Last patch\'s adjustments weakened her more than intended, so they are partially rolled back.',
+      note: 'Extended her previously Mythical Honor-only bonus to all ranks and slightly boosted her laning ability.',
     },
-    Gloo: { change: 'nerf', note: 'Was somewhat too strong and difficult to counter, so his strength is reduced.' },
+    Wanwan: { change: 'buff', note: 'Increased her damage in the mid-to-late game.' },
+    Natan: { change: 'buff', note: 'Slightly improved his combat performance in situations without minion waves.' },
+    Kaja: { change: 'buff', note: 'Slightly increased how often his crowd control skills can be cast.' },
+    Karrie: { change: 'buff', note: 'Slightly improved her mid-to-late-game flexibility.' },
+    Baxia: { change: 'buff', note: 'Slightly improved his early-to-mid-game jungle clear speed and damage.' },
     Masha: {
       change: 'nerf',
-      note: 'Moved the slow effect to Skill 2, narrowed Skill 2\'s path, reduced Skill 1\'s and Skill 2\'s damage, optimized how Wounds are triggered, and slightly reduced the effectiveness of her claw strikes.',
+      note: 'Reduced her mobility and crowd control while improving her laning strength and wave clear.',
     },
-    Atlas: {
+    Barats: { change: 'nerf', note: 'Increased the benefits of raising skill levels, but reduced his Physical Bonus.' },
+    Paquito: {
       change: 'nerf',
-      note: 'Shortened Frigid Breath\'s duration and increased the freeze cooldown. Increased his Physical and Magic Defense bonuses.',
+      note: 'Increased the benefits of raising skill levels, but reduced his early-game physical bonus.',
     },
-    Lukas: {
+    Cici: { change: 'nerf', note: 'Reduced her early-game strength and increased her late-game strength.' },
+    Nolan: { change: 'nerf', note: 'Slightly reduced his early-to-mid-game damage output.' },
+    Obsidia: {
+      change: 'nerf',
+      note: 'Reduced her base physical attack and Skill 1\'s damage to tone down her laning pressure.',
+    },
+    Kalea: { change: 'nerf', note: 'Reduced her early-game combat power, mobility and crowd control frequency.' },
+    Xavier: { change: 'nerf', note: 'Slightly reduced his early-to-mid-game damage output.' },
+    Marcel: { change: 'nerf', note: 'Reduced the Passive\'s crowd control effectiveness.' },
+    Freya: {
       change: 'adjust',
-      note: 'Increased his base damage and reduced his Physical Attack scaling to make defensive builds more viable.',
+      note: 'Reduced her early-game pressure and Physical Bonus, and increased her mid-to-late-game damage output.',
     },
-    Karrie: {
+    Dyrroth: { change: 'adjust', note: 'Reduced his early-game strength and increased his late-game strength.' },
+    Sun: {
       change: 'adjust',
-      note: 'Improved her combat ability during her Ultimate, and adjusted Skill 1 to focus more on slowing enemies in the late game. Improved the clarity and trigger logic of some of her skills.',
+      note: 'Increased the benefits of raising skill levels, and balanced Tank Roam against standard EXP Lane playstyles.',
     },
-    Uranus: { change: 'adjust', note: 'Changed Basic Attack\'s Splash Damage to Magic Damage.' },
+    Khufra: {
+      change: 'adjust',
+      note: 'Changed the enhanced Basic Attack to be consumed immediately upon use instead of after dealing damage.',
+    },
   },
 };
 

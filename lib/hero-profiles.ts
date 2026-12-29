@@ -38,6 +38,7 @@ export const HERO_PROFILES: Record<string, HeroProfile> = {
   'Clint': { roles: ['Marksman'], damage: 'physical' },
   'Cyclops': { roles: ['Mage'], damage: 'magic' },
   'Diggie': { roles: ['Support'], damage: 'magic' },
+  'Dori': { roles: ['Mage'], damage: 'magic' },
   'Dyrroth': { roles: ['Fighter'], damage: 'physical' },
   'Edith': { roles: ['Tank', 'Marksman'], damage: 'mixed' },
   'Esmeralda': { roles: ['Tank', 'Mage'], damage: 'mixed' },

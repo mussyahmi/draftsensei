@@ -225,20 +225,21 @@ export function AskPanel({
             {blocks.map((block, b) =>
               'items' in block ? (
                 // The six items side by side in buying order, name under icon.
-                <ol key={b} className="grid max-w-lg grid-cols-6 gap-2 py-1.5">
+                <ol key={b} className="grid max-w-lg grid-cols-3 gap-x-2 gap-y-3 py-1.5 sm:grid-cols-6 sm:gap-y-2">
                   {block.items.map((name, k) => (
                     <li key={k} className="relative flex min-w-0 flex-col items-center gap-1 text-center">
                       {baseline && !baseline.some((b) => squash(b) === squash(name)) && (
                         <span
                           aria-label={t.changedItem}
-                          className="absolute -top-0.5 end-0 size-2.5 rounded-full bg-primary ring-2 ring-card"
+                          // On the icon's corner, wherever the column's edge is.
+                          className="absolute -top-0.5 start-[calc(50%+1.25rem)] size-2.5 rounded-full bg-primary ring-2 ring-card"
                         />
                       )}
                       <InfoTip names={[name]} className="flex w-full flex-col items-center gap-1 text-center">
                         {icons[name] ? (
-                          <GameImage src={icons[name]} className="size-10 sm:size-12" />
+                          <GameImage src={icons[name]} className="size-12" />
                         ) : (
-                          <span className="grid size-10 place-items-center rounded-md bg-muted text-xs text-muted-foreground sm:size-12">
+                          <span className="grid size-12 place-items-center rounded-md bg-muted text-xs text-muted-foreground">
                             {k + 1}
                           </span>
                         )}

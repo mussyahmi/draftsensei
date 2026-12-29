@@ -6,6 +6,18 @@ the steps before each deploy.
 
 ## Unreleased
 
+## [0.15.0] - 2026-12-30
+
+### Added
+- Dori, the new mage from patch 2.2.38: type her in like any hero, with her counters, build and how to play. She starts in the mid lane.
+
+### Changed
+- Patch marks now follow patch 2.2.38a (with the Season 43 patch 2.2.38 before it): 43 heroes marked as buffed, nerfed or changed, each with what changed.
+- Security update to the database libraries the site uses.
+
+### Fixed
+- Long item names no longer break mid-word on phones. Build items now sit in two rows of three on small screens, so each name has room to wrap between words.
+
 ## [0.14.0] - 2026-12-29
 
 ### Added

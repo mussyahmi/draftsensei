@@ -18,8 +18,8 @@ test('no default lane is set for a hero that does not exist', () => {
   expect(Object.keys(HERO_LANES).filter((h) => !HEROES.includes(h))).toEqual([]);
 });
 
-test('the roster is the full 133 heroes', () => {
-  expect(HEROES.length).toBe(133);
+test('the roster is the full 134 heroes', () => {
+  expect(HEROES.length).toBe(134);
 });
 
 test('defaults follow how the heroes are actually played', () => {

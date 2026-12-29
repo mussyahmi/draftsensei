@@ -1,12 +1,12 @@
 import type { Lane } from './draft';
 
-// Mobile Legends: Bang Bang hero roster — 133 heroes (verified Oct 2026).
+// Mobile Legends: Bang Bang hero roster — 134 heroes (verified Dec 2026, with Dori from patch 2.2.38).
 export const HEROES: string[] = [
   'Aamon', 'Akai', 'Aldous', 'Alice', 'Alpha', 'Alucard', 'Angela', 'Argus',
   'Arlott', 'Atlas', 'Aulus', 'Aurora', 'Badang', 'Balmond', 'Bane', 'Barats',
   'Baxia', 'Beatrix', 'Belerick', 'Benedetta', 'Brody', 'Bruno', 'Carmilla',
   'Cecilion', "Chang'e", 'Chip', 'Chou', 'Cici', 'Claude', 'Clint', 'Cyclops',
-  'Diggie', 'Dyrroth', 'Edith', 'Esmeralda', 'Estes', 'Eudora', 'Fanny',
+  'Diggie', 'Dori', 'Dyrroth', 'Edith', 'Esmeralda', 'Estes', 'Eudora', 'Fanny',
   'Faramis', 'Floryn', 'Franco', 'Fredrinn', 'Freya', 'Gatotkaca', 'Gloo',
   'Gord', 'Granger', 'Grock', 'Guinevere', 'Gusion', 'Hanabi', 'Hanzo',
   'Harith', 'Harley', 'Hayabusa', 'Helcurt', 'Hilda', 'Hirara', 'Hylos',
@@ -33,7 +33,7 @@ export const HERO_LANES: Record<string, Lane> = {
   'Baxia': 'jungle', 'Beatrix': 'gold', 'Belerick': 'roam', 'Benedetta': 'exp',
   'Brody': 'gold', 'Bruno': 'gold', 'Carmilla': 'roam', 'Cecilion': 'mid',
   "Chang'e": 'mid', 'Chip': 'roam', 'Chou': 'exp', 'Cici': 'exp',
-  'Claude': 'gold', 'Clint': 'gold', 'Cyclops': 'mid', 'Diggie': 'roam',
+  'Claude': 'gold', 'Clint': 'gold', 'Cyclops': 'mid', 'Diggie': 'roam', 'Dori': 'mid',
   'Dyrroth': 'exp', 'Edith': 'exp', 'Esmeralda': 'exp', 'Estes': 'roam',
   'Eudora': 'mid', 'Fanny': 'jungle', 'Faramis': 'mid', 'Floryn': 'roam',
   'Franco': 'roam', 'Fredrinn': 'jungle', 'Freya': 'exp',
