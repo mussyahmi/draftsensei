@@ -93,6 +93,7 @@ export function HeroEntry({
         autoComplete="off"
         spellCheck={false}
         placeholder={placeholder ?? t.typeHero}
+        aria-label={(placeholder ?? t.typeHero).replace(/…$/, '')}
         onFocus={measure}
         onValueChange={(next) => {
           rows.current = Math.min(searchHeroes(next, HEROES, unavailable).length, MAX);
@@ -122,7 +123,8 @@ export function HeroEntry({
         <ul
           style={{ maxHeight: place.maxHeight || undefined }}
           className={cn(
-            'absolute z-30 w-full overflow-y-auto rounded-md border border-border bg-popover shadow-xl',
+            // Solid: a list of names to read fast mid-draft, not a view of the page.
+            'glass absolute z-30 w-full overflow-y-auto rounded-field [--glass-opacity:1]',
             place.up ? 'bottom-full mb-1' : 'mt-1',
           )}
         >

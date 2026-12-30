@@ -4,13 +4,7 @@ import { useState } from 'react';
 import { CircleHelp, X } from 'lucide-react';
 import { useT } from '@/components/lang';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { loadHowToHidden, saveHowToHidden } from '@/lib/storage';
 
 function Steps() {
@@ -47,7 +41,7 @@ export function HowTo() {
   const [hidden, setHidden] = useState(loadHowToHidden);
   if (hidden) return null;
   return (
-    <div className="space-y-3 rounded-md bg-card/80 p-4">
+    <div className="space-y-3 rounded-card bg-card/80 p-5">
       {/* What it is for comes first: the steps make sense once you know. */}
       <div className="flex items-start gap-2">
         <p className="flex-1 font-medium">{t.purpose}</p>
@@ -89,17 +83,25 @@ export function HowToButton() {
       >
         <CircleHelp className="size-4" />
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t.howToShow}</DialogTitle>
-            <DialogDescription>{t.purpose}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <Steps />
-          </div>
-        </DialogContent>
-      </Dialog>
+      <HowToDialog open={open} onOpenChange={setOpen} />
     </>
+  );
+}
+
+// The steps over the page, from the ? button or the More page.
+export function HowToDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const t = useT();
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent sheet className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t.howToShow}</DialogTitle>
+          <DialogDescription>{t.purpose}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          <Steps />
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

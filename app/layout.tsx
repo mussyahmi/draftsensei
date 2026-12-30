@@ -35,7 +35,8 @@ export default function RootLayout({
       lang="en"
       className={`${body.variable} ${display.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      {/* Room under the page for the bottom bar on phones and tablets. */}
+      <body className="min-h-full flex flex-col bg-background text-foreground pb-28 lg:pb-0">
         {children}
       </body>
     </html>

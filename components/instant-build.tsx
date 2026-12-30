@@ -30,7 +30,7 @@ function Piece({
         {icon ? (
           <GameImage src={icon} className="size-8 shrink-0" />
         ) : (
-          <span className="size-8 shrink-0 rounded-md bg-muted" />
+          <span className="size-8 shrink-0 rounded-xl bg-muted" />
         )}
         <span className="text-sm leading-tight">
           {name}
@@ -71,7 +71,7 @@ export function InstantBuild({ top, wide }: { top: TopBuild; wide?: boolean }) {
                   {icons[item] ? (
                     <GameImage src={icons[item]!} className="size-12" />
                   ) : (
-                    <span className="size-12 rounded-md bg-muted" />
+                    <span className="size-12 rounded-xl bg-muted" />
                   )}
                   <span lang="en" className="w-full text-xs leading-tight break-words">
                     {item}

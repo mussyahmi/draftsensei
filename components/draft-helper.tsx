@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { TriangleAlert } from 'lucide-react';
 import {
   isEmptyDraft,
@@ -41,7 +40,6 @@ import { firebaseReady } from '@/lib/firebase';
 import { RETRY_DELAYS, retryUntil } from '@/lib/retry';
 import { DataTrouble, type Trouble } from '@/components/data-trouble';
 import { newer } from '@/lib/sync';
-import { AccountButton } from '@/components/account-button';
 import { AskPanel, type Answer } from '@/components/ask-panel';
 import { GameImage } from '@/components/game-image';
 import { HeroEntry } from '@/components/hero-entry';
@@ -61,11 +59,9 @@ import { HowTo } from '@/components/how-to';
 import { InstantBuild, type TopBuild } from '@/components/instant-build';
 import { HeroGuide } from '@/components/hero-guide';
 import type { Ranked } from '@/lib/matchups';
-import { ChangelogDialog } from '@/components/changelog-dialog';
 import { LikelyLine } from '@/components/likely-line';
 import { likelyEnemies } from '@/lib/likely';
-import type { Release } from '@/lib/changelog';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { LangProvider } from '@/components/lang';
 import { SiteHeader } from '@/components/site-header';
@@ -105,11 +101,10 @@ const UNDO_MS = 8000;
 // switch of language mid-error does not leave the old one on screen.
 type Say = (t: Strings) => string;
 
-export function DraftHelper({ releases }: { releases: Release[] }) {
+export function DraftHelper() {
   const [draft, setDraft] = useState<Draft>(newDraft);
   const [pool, setPool] = useState<Pool>(newPool);
   const [poolOpen, setPoolOpen] = useState(false);
-  const [changelogOpen, setChangelogOpen] = useState(false);
 
   const [answers, setAnswers] = useState<Record<Phase, Answer | null>>({ pick: null, build: null });
   const [loading, setLoading] = useState<Record<Phase, boolean>>({ pick: false, build: false });
@@ -394,7 +389,7 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
       try {
         data = JSON.parse(body);
       } catch {
-        fail((t) => t.serverError(response.status));
+        fail((t) => t.serverError);
         return;
       }
       if (!response.ok) {
@@ -574,42 +569,34 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
   return (
     <LangProvider lang={draft.lang}>
       <SiteHeader
+        page="draft"
         lang={draft.lang}
         onLang={(lang) => setDraft((d) => ({ ...d, lang }))}
-        onVersion={() => setChangelogOpen(true)}
-        note={
-          <span className="text-xs text-muted-foreground">
-            {/* Only worth a glance once the shared allowance runs low. */}
-            {used !== null && used >= DAILY_LIMIT * 0.8 && t.asksToday(used, DAILY_LIMIT)}
-          </span>
-        }
-      >
-        {firebaseReady && (
-          <AccountButton
-            account={account}
-            busy={syncing}
-            problem={syncProblem?.(t) ?? null}
-            onSignIn={signIn}
-            onSignOut={signOutNow}
-          />
-        )}
-        <Link href="/heroes" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'h-9 sm:h-7')}>
-          {t.heroesLink}
-        </Link>
-        <Button variant="ghost" size="sm" className="h-9 sm:h-7" onClick={() => setPoolOpen(true)}>
-          {t.myHeroes}
-        </Button>
-        {/* It wipes the board, so it stands apart from the others. */}
-        <span className="ms-1 border-s border-border ps-1">
-          <Button variant="ghost" size="sm" className="h-9 sm:h-7" onClick={resetDraft}>
-            {t.newDraft}
-          </Button>
-        </span>
-      </SiteHeader>
+        account={account}
+        busy={syncing}
+        problem={syncProblem?.(t) ?? null}
+        onSignIn={signIn}
+        onSignOut={signOutNow}
+        canSignIn={firebaseReady}
+      />
 
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-14 px-4 py-4">
+        {/* The draft's own tools, out of the top bar (DESIGN.md section 2). Its
+            own bottom margin replaces the page gap, so it sits close to the board. */}
+        <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+          {/* Only worth a glance once the shared allowance runs low. */}
+          {used !== null && used >= DAILY_LIMIT * 0.8 && (
+            <span className="me-auto text-xs text-muted-foreground">{t.asksToday(used, DAILY_LIMIT)}</span>
+          )}
+          <Button variant="secondary" className="h-11 rounded-full px-4 sm:h-9" onClick={() => setPoolOpen(true)}>
+            {t.myHeroes}
+          </Button>
+          <Button variant="ghost" className="h-11 rounded-full px-4 sm:h-9" onClick={resetDraft}>
+            {t.newDraft}
+          </Button>
+        </div>
         {undo && (
-          <p role="status" className="flex items-center justify-between gap-2 rounded-md bg-card px-3 py-1 text-sm">
+          <p role="status" className="flex items-center justify-between gap-2 rounded-full bg-card ps-4 pe-1 py-1 text-sm">
             {t.draftCleared}
             <Button
               variant="ghost"
@@ -877,12 +864,6 @@ export function DraftHelper({ releases }: { releases: Release[] }) {
           </div>
         </section>
       </main>
-
-      <ChangelogDialog
-        open={changelogOpen}
-        onOpenChange={setChangelogOpen}
-        releases={releases}
-      />
 
       <PoolDialog
         open={poolOpen}

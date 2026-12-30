@@ -73,7 +73,7 @@ export function PickList({ picks, onLane, onRemove, side, portraits, me, onClear
             <li
               key={`${pick.hero}-${i}`}
               className={cn(
-                'flex items-center gap-2 rounded-lg border-s-2 px-2 py-1.5',
+                'flex items-center gap-2 rounded-field border-s-2 px-2 py-1.5',
                 surface,
                 side === 'team' ? 'border-s-ally' : 'border-s-enemy',
                 clashes.includes(pick.lane) && 'ring-1 ring-primary',
@@ -102,7 +102,7 @@ export function PickList({ picks, onLane, onRemove, side, portraits, me, onClear
                   onChange={pick.onLane}
                 />
               ) : (
-                <span className="inline-flex h-9 items-center rounded-md bg-secondary px-2.5 font-display text-xs uppercase tracking-wide text-secondary-foreground sm:h-7">
+                <span className="inline-flex h-9 items-center rounded-full bg-secondary px-3 font-display text-xs uppercase tracking-wide text-secondary-foreground sm:h-7">
                   {pick.lane}
                 </span>
               )}

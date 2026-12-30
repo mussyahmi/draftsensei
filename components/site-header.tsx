@@ -1,51 +1,111 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Ellipsis, Swords, UsersRound } from 'lucide-react';
 import { HowToButton } from '@/components/how-to';
-import { LangToggle, useT } from '@/components/lang';
-import type { Lang } from '@/lib/i18n';
+import { useT } from '@/components/lang';
+import { Logo } from '@/components/logo';
+import { AccountSheet, type AccountProps } from '@/components/account-sheet';
+import type { Strings } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 
-type Props = {
-  lang: Lang;
-  onLang: (lang: Lang) => void;
-  // The version opens the changelog.
-  onVersion: () => void;
-  // A short note between the name and the links.
-  note?: ReactNode;
-  // The links for this page.
-  children: ReactNode;
-};
+export type Page = 'draft' | 'heroes' | 'more' | 'whats-new';
 
-// The same bar on every page, so moving between them does not move anything.
-// It sits inside the page's LangProvider.
-export function SiteHeader({ lang, onLang, onVersion, note, children }: Props) {
+const TABS: { page: Page; href: string; label: (t: Strings) => string; Icon: typeof Swords }[] = [
+  { page: 'draft', href: '/', label: (t) => t.navDraft, Icon: Swords },
+  { page: 'heroes', href: '/heroes', label: (t) => t.navHeroes, Icon: UsersRound },
+  { page: 'more', href: '/more', label: (t) => t.navMore, Icon: Ellipsis },
+];
+
+// What's new is reached from More, so More stays lit there.
+const tabOf = (page: Page): Page => (page === 'whats-new' ? 'more' : page);
+
+type Props = AccountProps & { page: Page };
+
+// The same bar on every page (DESIGN.md section 2): the logo on the left, the
+// help button and the avatar on the right, the page links in the middle on a
+// wide screen. Clear at the top, glass once the page scrolls under it. On a
+// phone the page links are the bottom bar instead.
+export function SiteHeader({ page, ...account }: Props) {
   const t = useT();
-  const version = `v${process.env.NEXT_PUBLIC_APP_VERSION}`;
+  const scrolled = useScrolled();
+  const current = tabOf(page);
   return (
-    <header className="border-b border-border bg-card/60">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-        <div className="flex w-full items-center gap-1.5 sm:w-auto sm:gap-3">
-          <div className="flex items-baseline gap-1.5">
-            <h1 className="font-display text-xl uppercase tracking-wider">DraftSensei</h1>
-            <button
-              type="button"
-              onClick={onVersion}
-              title={t.whatsNew}
-              className="-my-2 py-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-            >
-              {version}
-            </button>
-          </div>
-          {/* Beside the languages on both layouts: help before them where the
-              phone has the space, after them on a wide bar. */}
-          <div className="ms-auto flex items-center gap-1 sm:ms-0 sm:flex-row-reverse">
+    <>
+      <header
+        className={cn(
+          'sticky top-0 z-40 border-b transition-[background-color,border-color] duration-200',
+          scrolled ? 'glass border-x-0 border-t-0 shadow-none' : 'border-transparent bg-transparent',
+        )}
+      >
+        <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-2">
+          <Link href="/" aria-label="DraftSensei" className="-my-1 shrink-0 py-1">
+            <Logo />
+          </Link>
+          <nav className="mx-auto hidden items-center gap-1 lg:flex">
+            {TABS.map(({ page: p, href, label }) => (
+              <Link
+                key={p}
+                href={href}
+                aria-current={current === p ? 'page' : undefined}
+                className={cn(
+                  'rounded-full px-4 py-2 font-display text-sm uppercase tracking-wide',
+                  current === p ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {label(t)}
+              </Link>
+            ))}
+          </nav>
+          <div className="ms-auto flex items-center gap-1 lg:ms-0">
             <HowToButton />
-            <LangToggle value={lang} onChange={onLang} />
+            <AccountSheet {...account} />
           </div>
         </div>
-        {note}
-        <div className="ms-auto flex flex-wrap items-center justify-end gap-1">{children}</div>
-      </div>
-    </header>
+      </header>
+      <BottomBar current={current} />
+    </>
   );
+}
+
+// Phones and tablets: a floating glass bar with the three pages. Always full
+// size; it never hides on scroll.
+function BottomBar({ current }: { current: Page }) {
+  const t = useT();
+  return (
+    <nav
+      className="glass fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-sm items-stretch rounded-full p-1.5 lg:hidden"
+    >
+      {TABS.map(({ page, href, label, Icon }) => {
+        const on = current === page;
+        return (
+          <Link
+            key={page}
+            href={href}
+            aria-current={on ? 'page' : undefined}
+            className={cn(
+              'flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full active:scale-95',
+              on ? 'bg-white/[0.08] text-primary' : 'text-muted-foreground',
+            )}
+          >
+            <Icon className="size-[22px]" strokeWidth={on ? 2.4 : 1.8} />
+            <span className={cn('text-[11px] leading-none', on ? 'font-semibold' : 'font-medium')}>{label(t)}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+// True once the page has scrolled under the top bar.
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > 4);
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, []);
+  return scrolled;
 }

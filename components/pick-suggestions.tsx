@@ -57,7 +57,7 @@ export function PickSuggestions({ ranked, ai, heading, waiting, trouble = null, 
             <span
               key={i}
               className={cn(
-                'min-h-9 items-center gap-1.5 rounded-2xl bg-secondary/40 py-0.5 ps-0.5 pe-3',
+                'min-h-9 items-center gap-1.5 rounded-full bg-secondary/40 py-0.5 ps-0.5 pe-3',
                 i >= SHOWN_ON_PHONE ? 'hidden sm:inline-flex' : 'inline-flex',
               )}
             >
@@ -95,7 +95,7 @@ export function PickSuggestions({ ranked, ai, heading, waiting, trouble = null, 
               aria-label={t.pickHero(hero)}
               onClick={() => onPick(hero)}
               className={cn(
-                'relative min-h-9 items-center gap-1.5 rounded-2xl py-0.5 ps-0.5 pe-3 text-start text-sm hover:ring-primary/50',
+                'relative min-h-9 items-center gap-1.5 rounded-full py-0.5 ps-0.5 pe-3 text-start text-sm hover:ring-primary/50',
                 heroChip,
                 !ai?.length && i >= SHOWN_ON_PHONE ? 'hidden sm:inline-flex' : 'inline-flex',
               )}

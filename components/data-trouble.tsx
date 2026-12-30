@@ -24,7 +24,7 @@ export function DataTrouble({ trouble, onRetry }: { trouble: Trouble; onRetry: (
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-secondary px-3 text-xs font-medium text-foreground hover:bg-secondary/70"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-secondary px-4 text-xs font-medium text-foreground hover:bg-secondary/70"
           >
             <RotateCw aria-hidden className="size-3.5" />
             {t.tryAgain}

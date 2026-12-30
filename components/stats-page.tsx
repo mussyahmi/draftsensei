@@ -82,14 +82,14 @@ export function StatsPage() {
       {typeof state === 'object' && today && (
         <>
           <section className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg border border-border bg-card/40 p-3">
+            <div className="rounded-card border border-border bg-card/40 p-4">
               <p className="text-xs text-muted-foreground">Visits today</p>
               <p className="font-display text-3xl tabular-nums">{visitsOf(today)}</p>
               <p className="text-xs text-muted-foreground">
                 {today.visits.draft} draft · {today.visits.heroes} heroes
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-card/40 p-3">
+            <div className="rounded-card border border-border bg-card/40 p-4">
               <p className="text-xs text-muted-foreground">AI asks today</p>
               <p className="font-display text-3xl tabular-nums">
                 {today.asks}
@@ -101,7 +101,7 @@ export function StatsPage() {
 
           <section className="space-y-2">
             <h2 className="text-xs text-muted-foreground">Last 14 days</h2>
-            <div className="rounded-lg border border-border">
+            <div className="rounded-card border border-border">
               <div className="grid grid-cols-[1fr_repeat(3,4rem)] gap-2 px-3 py-2 text-xs text-muted-foreground">
                 <span>Day</span>
                 <span className="text-end">Draft</span>

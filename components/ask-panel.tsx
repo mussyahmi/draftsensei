@@ -197,7 +197,7 @@ export function AskPanel({
       )}
 
       {error && (
-        <p className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <p className="rounded-field border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {error}
         </p>
       )}
@@ -239,7 +239,7 @@ export function AskPanel({
                         {icons[name] ? (
                           <GameImage src={icons[name]} className="size-12" />
                         ) : (
-                          <span className="grid size-12 place-items-center rounded-md bg-muted text-xs text-muted-foreground">
+                          <span className="grid size-12 place-items-center rounded-xl bg-muted text-xs text-muted-foreground">
                             {k + 1}
                           </span>
                         )}
@@ -265,7 +265,7 @@ export function AskPanel({
       )}
 
       {showPrompt && !collapsed && (
-        <div className="space-y-2 rounded-lg border border-border p-3">
+        <div className="space-y-2 rounded-card border border-border p-4">
           <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap font-mono text-xs text-muted-foreground">
             {prompt}
           </pre>

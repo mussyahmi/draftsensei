@@ -31,7 +31,7 @@ export function YouCard({ lane, rank, onLane, onRank }: Props) {
           <select
             value={rank}
             onChange={(e) => onRank(e.target.value as Rank)}
-            className="h-10 w-full appearance-none rounded-lg border border-input bg-background/60 ps-3 pe-9 text-base sm:h-8 sm:w-auto sm:text-sm"
+            className="h-10 w-full appearance-none rounded-full border border-input bg-background/60 ps-4 pe-9 text-base sm:h-8 sm:w-auto sm:text-sm"
           >
             {RANKS.map((r) => (
               <option key={r.key} value={r.key}>

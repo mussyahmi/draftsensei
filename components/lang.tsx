@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from 'react';
 import { LANGS, STRINGS, type Lang, type Strings } from '@/lib/i18n';
-import { chipOn, cn } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 const LangContext = createContext<Strings>(STRINGS.en);
 
@@ -18,7 +18,7 @@ export const useT = () => useContext(LangContext);
 export function LangToggle({ value, onChange }: { value: Lang; onChange: (lang: Lang) => void }) {
   const t = useT();
   return (
-    <div role="group" aria-label={t.language} className="flex shrink-0 rounded-md border border-border p-0.5">
+    <div role="group" aria-label={t.language} className="flex shrink-0 rounded-full bg-secondary/60 p-0.5">
       {LANGS.map((l) => (
         <button
           key={l.key}
@@ -28,8 +28,8 @@ export function LangToggle({ value, onChange }: { value: Lang; onChange: (lang: 
           title={l.name}
           onClick={() => onChange(l.key)}
           className={cn(
-            'h-8 min-w-9 rounded px-2 font-display text-xs tracking-wide sm:h-7',
-            value === l.key ? chipOn : 'text-muted-foreground hover:text-foreground',
+            'h-9 min-w-11 rounded-full px-3 font-display text-sm tracking-wide',
+            value === l.key ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-foreground',
           )}
         >
           {l.label}

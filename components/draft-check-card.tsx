@@ -95,7 +95,7 @@ export function DraftCheckCard({ team, enemy, me, opponent, rank, portraits }: P
   const aboutMe = lane || matchups || partner;
 
   return (
-    <section className="space-y-4 rounded-lg bg-card p-4">
+    <section className="space-y-4 rounded-card bg-card p-5">
       <div>
         <h3 className="font-display text-sm uppercase tracking-widest text-primary">{t.draftCheck}</h3>
         <p className="text-xs text-muted-foreground">{t.draftCheckHint}</p>

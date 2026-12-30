@@ -10,7 +10,7 @@ export function GameImage({ src, className }: { src: string; className: string }
       alt=""
       loading="lazy"
       referrerPolicy="no-referrer"
-      className={cn('shrink-0 rounded-md bg-muted object-contain', className)}
+      className={cn('shrink-0 rounded-xl bg-muted object-contain', className)}
     />
   );
 }

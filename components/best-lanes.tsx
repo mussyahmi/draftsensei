@@ -83,7 +83,7 @@ export function BestLanes({ loading, lanes, mine, selected, portraits, onLane }:
               aria-pressed={selected === s.lane}
               onClick={() => onLane(s.lane)}
               className={cn(
-                'grid w-full grid-cols-[3.75rem_1fr] items-center gap-2 rounded-md px-2 py-1.5 text-start hover:bg-secondary sm:grid-cols-[4.5rem_4rem_1fr]',
+                'grid w-full grid-cols-[3.75rem_1fr] items-center gap-2 rounded-field px-2 py-1.5 text-start hover:bg-secondary sm:grid-cols-[4.5rem_4rem_1fr]',
                 selected === s.lane && 'bg-secondary',
               )}
             >

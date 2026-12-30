@@ -1,18 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { GameImage } from '@/components/game-image';
 import { PatchMark } from '@/components/patch-mark';
 import { InstantBuild, type TopBuild } from '@/components/instant-build';
 import { HeroGuide } from '@/components/hero-guide';
-import { AccountButton } from '@/components/account-button';
 import { BestLanes } from '@/components/best-lanes';
-import { ChangelogDialog } from '@/components/changelog-dialog';
 import { LangProvider } from '@/components/lang';
 import { SiteHeader } from '@/components/site-header';
-import { buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { WinRate } from '@/components/win-rate';
@@ -20,7 +16,6 @@ import type { MetaHero } from '@/lib/bans';
 import { bestLanes, usualLanes } from '@/lib/best-lanes';
 import { isSettling, PATCH, patchChange } from '@/lib/patch';
 import { agoFrom, agoText } from '@/lib/updated';
-import type { Release } from '@/lib/changelog';
 import { LANES, newPool, RANKS, searchHeroes, type Lane, type Pool, type Rank } from '@/lib/draft';
 import type { HeroDetail, HeroEdge } from '@/lib/hero-detail';
 import { HERO_LANES, HERO_OTHER_LANES, HEROES, playsLane } from '@/lib/heroes';
@@ -197,7 +192,7 @@ function HeroPanel({
               aria-pressed={lane === l}
               onClick={() => setLane(l)}
               className={cn(
-                'min-h-9 rounded-md px-3 font-display text-xs uppercase tracking-wide',
+                'min-h-9 rounded-full px-3 font-display text-xs uppercase tracking-wide',
                 lane === l ? chipOn : chipOff,
               )}
             >
@@ -213,7 +208,7 @@ function HeroPanel({
               [lane]: listed ? pool[lane].filter((h) => h !== hero) : [...(pool[lane] ?? []), hero],
             })
           }
-          className="ms-auto min-h-9 rounded-md border border-border px-3 text-sm hover:bg-secondary"
+          className="ms-auto min-h-9 rounded-full border border-border px-4 text-sm hover:bg-secondary"
         >
           {listed ? t.removeFromMine(lane.toUpperCase()) : t.addToMine(lane.toUpperCase())}
         </button>
@@ -246,8 +241,7 @@ function HeroPanel({
 
 // Every hero's numbers at my rank, for choosing what to learn between games.
 // It shares the rank, language and My heroes the draft page keeps.
-export function HeroesPage({ releases }: { releases: Release[] }) {
-  const [changelogOpen, setChangelogOpen] = useState(false);
+export function HeroesPage() {
   const [lang, setLang] = useState<Lang>('en');
   const [rank, setRank] = useState<Rank>('all');
   const [pool, setPool] = useState<Pool>(newPool);
@@ -362,30 +356,19 @@ export function HeroesPage({ releases }: { releases: Release[] }) {
   return (
     <LangProvider lang={lang}>
       <SiteHeader
+        page="heroes"
         lang={lang}
         onLang={(next) => {
           setLang(next);
           saveSettings({ lang: next });
         }}
-        onVersion={() => setChangelogOpen(true)}
-      >
-        {firebaseReady && (
-          <AccountButton
-            account={account}
-            busy={false}
-            problem={accountProblem?.(t) ?? null}
-            onSignIn={() =>
-              signInWithGoogle().catch(() => setAccountProblem(() => (w: Strings) => w.signInFailed))
-            }
-            onSignOut={() =>
-              signOutOfGoogle().catch(() => setAccountProblem(() => (w: Strings) => w.signOutFailed))
-            }
-          />
-        )}
-        <Link href="/" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'h-9 sm:h-7')}>
-          {t.backToDraft}
-        </Link>
-      </SiteHeader>
+        account={account}
+        busy={false}
+        problem={accountProblem?.(t) ?? null}
+        onSignIn={() => signInWithGoogle().catch(() => setAccountProblem(() => (w: Strings) => w.signInFailed))}
+        onSignOut={() => signOutOfGoogle().catch(() => setAccountProblem(() => (w: Strings) => w.signOutFailed))}
+        canSignIn={firebaseReady}
+      />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-4">
         {/* A list of names and three numbers needs no more width than this;
@@ -417,6 +400,7 @@ export function HeroesPage({ releases }: { releases: Release[] }) {
             autoComplete="off"
             spellCheck={false}
             placeholder={t.typeHero}
+            aria-label={t.typeHero.replace(/…$/, '')}
             onValueChange={setQuery}
             className="h-10 bg-background/60 font-medium"
           />
@@ -429,7 +413,7 @@ export function HeroesPage({ releases }: { releases: Release[] }) {
                 setRank(next);
                 saveSettings({ rank: next });
               }}
-              className="h-10 w-full appearance-none rounded-lg border border-input bg-background/60 ps-3 pe-9 text-base sm:text-sm"
+              className="h-10 w-full appearance-none rounded-full border border-input bg-background/60 ps-4 pe-9 text-base sm:text-sm"
             >
               {RANKS.map((r) => (
                 <option key={r.key} value={r.key}>
@@ -462,7 +446,7 @@ export function HeroesPage({ releases }: { releases: Release[] }) {
               type="button"
               aria-pressed={patchOnly}
               onClick={() => setPatchOnly((on) => !on)}
-              className={cn('min-h-10 rounded-lg px-3 text-xs', patchOnly ? chipOn : chipOff)}
+              className={cn('min-h-10 rounded-full px-4 text-xs', patchOnly ? chipOn : chipOff)}
             >
               {t.patchOnly(patchCount)}
             </button>
@@ -542,7 +526,6 @@ export function HeroesPage({ releases }: { releases: Release[] }) {
         </div>
       </main>
 
-      <ChangelogDialog open={changelogOpen} onOpenChange={setChangelogOpen} releases={releases} />
     </LangProvider>
   );
 }

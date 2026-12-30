@@ -33,7 +33,7 @@ export function LaneMenu({
         aria-label={t.laneMenu(value.toUpperCase())}
         // Quiet until something is off with this lane, then it is what to fix.
         className={cn(
-          'inline-flex h-9 shrink-0 items-center gap-1 rounded-md bg-secondary ps-2.5 pe-1.5 font-display text-xs uppercase tracking-wide text-secondary-foreground sm:h-7',
+          'inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-secondary ps-3 pe-2 font-display text-xs uppercase tracking-wide text-secondary-foreground sm:h-7',
           warn && 'text-primary ring-1 ring-inset ring-primary',
         )}
       >

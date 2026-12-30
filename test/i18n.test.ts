@@ -42,7 +42,7 @@ test('with Malay on, Gemini is asked to answer in Malay and keep game names in E
 test('chip reasons read in Malay', () => {
   const r = { hero: 'Aurora', against: 0.01, alongside: 0.036, best: { enemy: 'Layla', gain: 0.012 }, partner: { ally: 'Kaja', gain: 0.036 } };
   expect(pickReason(r, STRINGS.ms.reasonWords)).toBe('+1.2% menang vs Layla, +3.6% bersama Kaja');
-  expect(banReason({ hero: 'Masha', win: 0.61, ban: 0.39 }, STRINGS.ms.banReason)).toBe('61% menang, 39% disekat');
+  expect(banReason({ hero: 'Masha', win: 0.61, ban: 0.39 }, STRINGS.ms.banReason)).toBe('61% menang, 39% di-ban');
 });
 
 test('Indonesian has a word for everything English has, with no long dashes', () => {
