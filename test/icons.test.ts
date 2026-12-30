@@ -178,6 +178,26 @@ test('with nothing to bring back, the extra boots line goes', () => {
   ).toEqual(['1. Rapid Boots', '2. Thunder Belt', '4. Oracle']);
 });
 
+// A new hero's top build can be three items long, with no item at the extra
+// boots' slot to bring back, so the hero's other ranked builds fill it.
+test('with the shown build too short, an item from other builds takes the extra boots line', () => {
+  const text = answer(['Enchanted Talisman', 'Magic Boots', 'Lightning Truncheon', 'Glowing Wand', 'Dominance Ice', 'Tough Boots']);
+  const shown = ['Enchanted Talisman', 'Lightning Truncheon', 'Glowing Wand'];
+  const spares = ['Glowing Wand', 'Arcane Boots', 'Holy Crystal', 'Blood Wings'];
+  expect(
+    oneBoots(text, shown, spares)
+      .split('\n')
+      .filter((l) => /^\d/.test(l)),
+  ).toEqual([
+    '1. Enchanted Talisman',
+    '2. Tough Boots',
+    '3. Lightning Truncheon',
+    '4. Glowing Wand',
+    '5. Dominance Ice',
+    '6. Holy Crystal',
+  ]);
+});
+
 test('one pair of boots is left alone', () => {
   const text = answer(shown);
   expect(oneBoots(text, shown)).toBe(text);

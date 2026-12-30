@@ -1,4 +1,5 @@
 import type { Lang } from './i18n';
+import { HERO_PROFILES } from './hero-profiles';
 import { enemyDamage } from './team-balance';
 
 export type Lane = 'exp' | 'mid' | 'jungle' | 'gold' | 'roam';
@@ -189,8 +190,16 @@ const ADVICE_MEANING =
 // label with an enemy, so it is not asked for.
 const ADVICE_NO_TEAM = 'the first label names an enemy hero to use my ultimate on';
 
+// Heroes whose job is damage. Told only to favour defense, Gemini gave Dori, a
+// mage, two tank items in place of her burst items, so these keep theirs.
+const DAMAGE_ROLES = new Set(['Mage', 'Marksman', 'Assassin']);
+
 export function buildPrompt(draft: Draft) {
   const blessing = BLESSINGS[draft.myLane];
+  const roles = HERO_PROFILES[draft.myHero]?.roles ?? [];
+  const role = roles.join(' and ').toLowerCase();
+  const aRole = `${/^[aeiou]/.test(role) ? 'an' : 'a'} ${role}`;
+  const damageHero = roles.length > 0 && roles.every((r) => DAMAGE_ROLES.has(r));
   const damage = enemyDamage(draft.picks.enemy.map((p) => p.hero));
   const teammates = draft.picks.team.some((p) => p.hero !== draft.myHero);
   const meaning = teammates ? ADVICE_MEANING : ADVICE_NO_TEAM;
@@ -198,7 +207,7 @@ export function buildPrompt(draft: Draft) {
   const labels = [...(teammates ? [words.help] : []), words.ult, words.win];
   const asked = `then ${labels.length} short lines, each starting with its label: ${labels.join(', ')}`;
   return [
-    `suggest mobile legends spell and item build for ${(draft.myHero || '...').toLowerCase()} (${laneLabel(draft.myLane)})`,
+    `suggest mobile legends spell and item build for ${(draft.myHero || '...').toLowerCase()} (${laneLabel(draft.myLane)})${role ? `, ${aRole}` : ''}`,
     '',
     `enemy pick: ${withLanes(draft.picks.enemy)}`,
     '',
@@ -216,6 +225,7 @@ export function buildPrompt(draft: Draft) {
     '- 6 items, numbered 1 to 6, names only, no other notes',
     '- order them by when to buy',
     '- exactly one pair of boots',
+    ...(damageHero ? [`- ${aRole} needs its damage items: at most one defense item besides boots, and one ${aRole} builds`] : []),
     ...(blessing ? [`- boots first, and name which ${blessing} to put on them`] : []),
     '',
     asked,

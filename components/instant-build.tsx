@@ -73,7 +73,7 @@ export function InstantBuild({ top, wide }: { top: TopBuild; wide?: boolean }) {
                   ) : (
                     <span className="size-12 rounded-md bg-muted" />
                   )}
-                  <span lang="en" className="w-full text-xs leading-tight break-words hyphens-auto">
+                  <span lang="en" className="w-full text-xs leading-tight break-words">
                     {item}
                   </span>
                 </InfoTip>

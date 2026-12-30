@@ -6,6 +6,16 @@ the steps before each deploy.
 
 ## Unreleased
 
+## [0.15.1] - 2026-12-30
+
+### Changed
+- Best with on the Heroes page now leaves out heroes who only play the same lane, since the two are seldom on one team. Xavier now shows partners from other lanes.
+
+### Fixed
+- Ask no longer fills a mage, marksman or assassin build with tank items. It keeps their damage items, with at most one defense item besides boots.
+- Item names on iPhone no longer break with a hyphen ("Talis-man"). Whole words move to the next line.
+- Ask could show only 5 items for a new hero like Dori when it swapped her boots. The empty slot is now filled from her other ranked builds.
+
 ## [0.15.0] - 2026-12-30
 
 ### Added

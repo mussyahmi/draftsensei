@@ -52,7 +52,7 @@ test('pick prompt says none for a side with no picks yet', () => {
 
 test('build prompt names my hero and lane and asks for the gameplay guide', () => {
   expect(buildPrompt(draft)).toBe([
-    'suggest mobile legends spell and item build for rafaela (mid lane)',
+    'suggest mobile legends spell and item build for rafaela (mid lane), a support',
     '',
     'enemy pick: eudora (mid lane) masha (roaming)',
     '',
@@ -107,6 +107,35 @@ test('build prompt tells Gemini what the enemy damage calls for, only when it le
   };
   expect(buildPrompt(lean)).toContain('enemy damage: 3 physical, 1 magic, so favour physical defense items');
   expect(buildPrompt(draft)).not.toContain('enemy damage');
+});
+
+// Told only to favour defense, Gemini gave Dori, a mage, two tank items in
+// place of her burst items.
+test('build prompt keeps a damage hero on damage items, with one defense item at most', () => {
+  const lean: Draft = {
+    ...draft,
+    myHero: 'Dori',
+    picks: { ...draft.picks, enemy: ['Layla', 'Hayabusa', 'Saber', 'Nana'].map((hero) => ({ hero, lane: 'mid' as const })) },
+  };
+  const prompt = buildPrompt(lean);
+  expect(prompt).toMatch(/^suggest mobile legends spell and item build for dori \(mid lane\), a mage\n/);
+  expect(prompt).toContain(
+    '- a mage needs its damage items: at most one defense item besides boots, and one a mage builds',
+  );
+});
+
+test('an assassin reads as an assassin', () => {
+  expect(buildPrompt({ ...draft, myHero: 'Aamon' })).toMatch(/^suggest .* for aamon \(mid lane\), an assassin\n/);
+});
+
+test('a tank or fighter may take more than one defense item', () => {
+  const lean: Draft = {
+    ...draft,
+    myHero: 'Tigreal',
+    picks: { ...draft.picks, enemy: ['Layla', 'Hayabusa', 'Saber', 'Nana'].map((hero) => ({ hero, lane: 'mid' as const })) },
+  };
+  expect(buildPrompt(lean)).toMatch(/^suggest mobile legends spell and item build for tigreal \(mid lane\), a tank\n/);
+  expect(buildPrompt(lean)).not.toContain('at most one defense item');
 });
 
 test('build prompt asks who to help first only when there is a teammate to name', () => {

@@ -122,10 +122,12 @@ const same = (a: string, b: string) =>
  * A build has one pair of boots. When Gemini wants different boots for this
  * enemy team, it sometimes slots them in for another item and keeps the old
  * pair. The new boots then take the old pair's place, and the item they
- * pushed out of the shown build comes back to its slot; with no shown build
- * to bring one back from, the extra line just goes.
+ * pushed out of the shown build comes back to its slot. A new hero's shown
+ * build can be too short to have that slot, so `spares`, items from the
+ * hero's other ranked builds, fill it instead; with neither, the extra line
+ * just goes.
  */
-export function oneBoots(text: string, shown: string[] = []): string {
+export function oneBoots(text: string, shown: string[] = [], spares: string[] = []): string {
   const lines = text.split('\n');
   const items = lines.flatMap((line, i) => (itemLine(line) ? [{ i, name: itemOf(line) ?? '' }] : []));
   const boots = items.flatMap((it, slot) => (isBoots(it.name) ? [{ ...it, slot }] : []));
@@ -139,8 +141,8 @@ export function oneBoots(text: string, shown: string[] = []): string {
   const [first, ...rest] = boots;
   if (keep !== first) lines[first.i] = prefix(lines[first.i]) + lines[keep.i].slice(prefix(lines[keep.i]).length);
   for (const b of rest) {
-    const back = shown[b.slot];
-    if (back && !isBoots(back) && !named.has(back.toLowerCase())) {
+    const back = [shown[b.slot], ...spares].find((x) => x && !isBoots(x) && !named.has(x.toLowerCase()));
+    if (back) {
       lines[b.i] = prefix(lines[b.i]) + back;
       named.add(back.toLowerCase());
     } else drop.add(b.i);

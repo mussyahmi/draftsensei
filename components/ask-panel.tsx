@@ -243,7 +243,7 @@ export function AskPanel({
                             {k + 1}
                           </span>
                         )}
-                        <span lang="en" className="w-full text-xs leading-tight break-words hyphens-auto">{name}</span>
+                        <span lang="en" className="w-full text-xs leading-tight break-words">{name}</span>
                       </InfoTip>
                     </li>
                   ))}

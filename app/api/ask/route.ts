@@ -64,6 +64,7 @@ export async function POST(request: Request) {
   // Hand Gemini the best few so it keeps their core and adapts the rest.
   const myLane = LANES.find((l) => l.key === lane)?.key;
   let shownItems: string[] = [];
+  let spareItems: string[] = [];
   if (build === true && typeof hero === 'string' && hero && myLane) {
     const myRank = RANKS.find((r) => r.key === rank)?.key ?? 'all';
     // When the page already shows a build, the answer adjusts that one, so
@@ -72,6 +73,8 @@ export async function POST(request: Request) {
     const lines = shown ? [] : buildLines(await loadBuilds(hero, myLane, myRank).catch(() => []));
     if (shown) {
       shownItems = shown.items;
+      // Already fetched for the top build, so this costs nothing more.
+      spareItems = (await loadBuilds(hero, myLane, myRank).catch(() => [])).flatMap((b) => b.items);
       asking = [
         asking,
         '',
@@ -124,7 +127,7 @@ export async function POST(request: Request) {
     try {
       const response = await ask(true);
       if (response.ok) {
-        const text = oneBoots(extractText((await response.json()) as GeminiPayload).trim(), shownItems);
+        const text = oneBoots(extractText((await response.json()) as GeminiPayload).trim(), shownItems, spareItems);
         if (text) return NextResponse.json({ text, model, searched: true, used: await countAsk() });
       }
     } catch {
@@ -153,7 +156,7 @@ export async function POST(request: Request) {
 
   const said = extractText((await response.json()) as GeminiPayload).trim();
   // Two pairs of boots is never a build, whatever Gemini says.
-  const text = build === true ? oneBoots(said, shownItems) : said;
+  const text = build === true ? oneBoots(said, shownItems, spareItems) : said;
   if (!text) {
     return NextResponse.json({ error: 'Gemini answered with nothing.' }, { status: 502 });
   }

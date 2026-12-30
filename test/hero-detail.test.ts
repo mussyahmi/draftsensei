@@ -21,6 +21,18 @@ test('partners are real gains, strongest first, and five at most', () => {
   expect(heroDetail('Masha', new Map(), alongside).partners.map((p) => p.hero)).toEqual(['B', 'C', 'D', 'E', 'F']);
 });
 
+// Two heroes who only play the same lane are seldom on one team, so their
+// number is a few games' luck, and no draft can use it.
+test('partners leave out heroes who only play the same lane', () => {
+  const alongside = new Map([['Zhuxin', 0.043], ['Cyclops', 0.027], ['Masha', 0.016]]);
+  expect(heroDetail('Xavier', new Map(), alongside).partners.map((p) => p.hero)).toEqual(['Masha']);
+});
+
+test('a partner stays when the two can split the lanes between them', () => {
+  // Alice also jungles, so she can sit beside Argus in the EXP lane.
+  expect(heroDetail('Argus', new Map(), new Map([['Alice', 0.02]])).partners.map((p) => p.hero)).toEqual(['Alice']);
+});
+
 test('a hero is never listed against or beside itself', () => {
   const detail = heroDetail('Masha', new Map([['Masha', 0.5]]), new Map([['Masha', 0.5]]));
   expect(detail).toEqual({ beatenBy: [], beats: [], partners: [] });

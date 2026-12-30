@@ -105,6 +105,20 @@ export const HERO_OTHER_LANES: Partial<Record<string, Lane[]>> = {
   'Yin': ['exp'],
 };
 
+/** Every lane a hero is played in, its usual lane first. */
+export const lanesOf = (hero: string): Lane[] =>
+  HERO_LANES[hero] ? [HERO_LANES[hero], ...(HERO_OTHER_LANES[hero] ?? [])] : [];
+
+/**
+ * Whether two heroes can be on one team, each in a lane of their own. A hero
+ * with no lanes known is given the benefit of the doubt.
+ */
+export const canShareTeam = (a: string, b: string) => {
+  const one = lanesOf(a);
+  const two = lanesOf(b);
+  return !one.length || !two.length || one.some((x) => two.some((y) => x !== y));
+};
+
 /** Whether a hero is played in a lane, as its usual lane or another listed. */
 export const playsLane = (hero: string, lane: Lane) =>
   HERO_LANES[hero] === lane || Boolean(HERO_OTHER_LANES[hero]?.includes(lane));
