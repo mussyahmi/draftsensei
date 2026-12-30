@@ -11,7 +11,7 @@ import {
 import { loadBuilds, loadCatalog } from '@/lib/arena';
 import { loadTopBuild } from '@/lib/top-build';
 import { buildLines } from '@/lib/builds';
-import { oneBoots } from '@/lib/icons';
+import { laneBoots, oneBoots } from '@/lib/icons';
 import { LANES, RANKS } from '@/lib/draft';
 import { matchupData, picksFrom } from '@/lib/matchups';
 import { countAsk } from '@/lib/quota-store';
@@ -65,6 +65,8 @@ export async function POST(request: Request) {
   const myLane = LANES.find((l) => l.key === lane)?.key;
   let shownItems: string[] = [];
   let spareItems: string[] = [];
+  // Boots the lane can buy, then one pair of them, whatever Gemini says.
+  const tidyBuild = (said: string) => oneBoots(myLane ? laneBoots(said, myLane) : said, shownItems, spareItems);
   if (build === true && typeof hero === 'string' && hero && myLane) {
     const myRank = RANKS.find((r) => r.key === rank)?.key ?? 'all';
     // When the page already shows a build, the answer adjusts that one, so
@@ -127,7 +129,7 @@ export async function POST(request: Request) {
     try {
       const response = await ask(true);
       if (response.ok) {
-        const text = oneBoots(extractText((await response.json()) as GeminiPayload).trim(), shownItems, spareItems);
+        const text = tidyBuild(extractText((await response.json()) as GeminiPayload).trim());
         if (text) return NextResponse.json({ text, model, searched: true, used: await countAsk() });
       }
     } catch {
@@ -156,7 +158,7 @@ export async function POST(request: Request) {
 
   const said = extractText((await response.json()) as GeminiPayload).trim();
   // Two pairs of boots is never a build, whatever Gemini says.
-  const text = build === true ? oneBoots(said, shownItems, spareItems) : said;
+  const text = build === true ? tidyBuild(said) : said;
   if (!text) {
     return NextResponse.json({ error: 'Gemini answered with nothing.' }, { status: 502 });
   }

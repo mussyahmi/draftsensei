@@ -1,3 +1,5 @@
+import type { Lane } from './draft';
+
 // Picks out which item or battle spell a line of a build answer is about, so
 // the answer bar can put its icon beside it.
 
@@ -148,4 +150,20 @@ export function oneBoots(text: string, shown: string[] = [], spares: string[] = 
     } else drop.add(b.i);
   }
   return lines.filter((_, i) => !drop.has(i)).join('\n');
+}
+
+// Jungle boots ("Flame Hunter's Arcane Boots") only a jungler can buy, and
+// roam boots ("Tough Boots - Encourage") only a roamer.
+const JUNGLE_BLESSING = /\b(?:Flame|Ice|Behemoth) Hunter's ((?:\w+ )?Boots)\b/gi;
+const ROAM_BLESSING = /\b((?:\w+ )?Boots)\s*-\s*(?:Favor|Dire Hit|Conceal|Encourage)\b/gi;
+
+/**
+ * Takes off a blessing the player's lane cannot buy, wherever the answer names
+ * the boots, so a mid laner gets plain Arcane Boots rather than jungle ones.
+ */
+export function laneBoots(text: string, lane: Lane): string {
+  let out = text;
+  if (lane !== 'jungle') out = out.replace(JUNGLE_BLESSING, '$1');
+  if (lane !== 'roam') out = out.replace(ROAM_BLESSING, '$1');
+  return out;
 }

@@ -6,6 +6,11 @@ the steps before each deploy.
 
 ## Unreleased
 
+## [0.15.2] - 2026-12-30
+
+### Fixed
+- Ask no longer suggests jungle boots (like Flame Hunter's Arcane Boots) for a hero outside the jungle, or roam boots for a hero who isn't roaming. They get the plain boots instead.
+
 ## [0.15.1] - 2026-12-30
 
 ### Changed

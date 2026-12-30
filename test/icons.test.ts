@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { buildBlocks, itemOf, picksOf, oneBoots } from '../lib/icons';
+import { buildBlocks, itemOf, picksOf, oneBoots, laneBoots } from '../lib/icons';
 
 test('a numbered build line gives the item name without its tag', () => {
   expect(itemOf('1. Tough Boots (Core)')).toBe('Tough Boots');
@@ -201,4 +201,22 @@ test('with the shown build too short, an item from other builds takes the extra 
 test('one pair of boots is left alone', () => {
   const text = answer(shown);
   expect(oneBoots(text, shown)).toBe(text);
+});
+
+// Gemini gave a mid-lane Dori Flame Hunter's Arcane Boots, which only a
+// jungler can buy.
+test('a hero outside the jungle gets its boots without the jungle blessing, notes included', () => {
+  const text = "1. Enchanted Talisman\n2. Flame Hunter's Arcane Boots\nFlame Hunter's Arcane Boots: For Xavier";
+  expect(laneBoots(text, 'mid')).toBe('1. Enchanted Talisman\n2. Arcane Boots\nArcane Boots: For Xavier');
+});
+
+test('a hero outside roam gets its boots without the roam blessing', () => {
+  expect(laneBoots('1. Tough Boots - Encourage\n2. Rapid Boots- Conceal', 'gold')).toBe('1. Tough Boots\n2. Rapid Boots');
+});
+
+test('junglers and roamers keep their own blessing', () => {
+  const jungle = "1. Ice Hunter's Tough Boots";
+  const roam = '1. Tough Boots - Favor';
+  expect(laneBoots(jungle, 'jungle')).toBe(jungle);
+  expect(laneBoots(roam, 'roam')).toBe(roam);
 });
