@@ -25,7 +25,7 @@ Rules for every entry (the same as KiraPoket's and MariSolat's):
 
 ## Unreleased
 
-## [0.16.4] - 2026-12-30
+## [0.16.0] - 2026-12-30
 
 ### New
 - A new look: the gold D logo, frosted glass bars and sheets that stay easy to read over the page, and rounder corners on every card and button. On phones, a bar at the bottom takes you to Draft, Heroes and More with one thumb, and its highlight slides to the tab you tap.
