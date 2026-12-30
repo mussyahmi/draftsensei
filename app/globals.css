@@ -105,8 +105,9 @@
 @utility glass {
   background-color: rgb(from var(--popover) r g b / var(--glass-opacity));
   color: var(--popover-foreground);
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  /* Through Tailwind's own utilities: a plain backdrop-filter inside
+     @utility builds with only the -webkit- line, which Chrome ignores. */
+  @apply backdrop-blur-[28px] backdrop-saturate-[1.8];
   border: 1px solid var(--glass-edge);
   box-shadow: var(--glass-shadow), var(--glass-rim);
 }
@@ -114,8 +115,7 @@
 /* The dim behind a sheet or dialog: a light blur, not a black wall. */
 @utility glass-veil {
   background-color: var(--glass-veil);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  @apply backdrop-blur-[3px];
 }
 
 /* Solid when the browser can't blur, or the player asks for less see-through. */
@@ -135,7 +135,6 @@
 
 /* Toasts as frosted glass, over sonner's own shadow and background. */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'].toast-glass {
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
   backdrop-filter: blur(28px) saturate(1.8);
   box-shadow: var(--glass-shadow), var(--glass-rim);
 }
