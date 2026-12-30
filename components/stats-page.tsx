@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LangProvider } from '@/components/lang';
 import { SiteHeader } from '@/components/site-header';
@@ -34,6 +34,8 @@ export function StatsPage() {
   const { lang, shell } = useShell();
   const [account, setAccount] = useState<Account | null | undefined>(undefined);
   const [state, setState] = useState<State>('loading');
+  // Bumped by Try again, to fetch the stats once more.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => watchAccount(setAccount), []);
 
@@ -58,7 +60,7 @@ export function StatsPage() {
     return () => {
       current = false;
     };
-  }, [account]);
+  }, [account, attempt]);
 
   const today = typeof state === 'object' ? state.days[0] : null;
   const reset = typeof state === 'object' ? state.reset : '';
@@ -85,7 +87,12 @@ export function StatsPage() {
         )}
         {state === 'not-owner' && <p className="text-sm text-muted-foreground">This account cannot see the stats.</p>}
         {state === 'failed' && (
-          <p className="text-sm text-muted-foreground">The stats did not load. Try again in a moment.</p>
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">The stats did not load.</p>
+            <Button variant="outline" className="h-11 rounded-full px-5" onClick={() => setAttempt((n) => n + 1)}>
+              Try again
+            </Button>
+          </div>
         )}
 
         {typeof state === 'object' && today && (
@@ -158,24 +165,33 @@ const ASKS = '#8ea0c4';
 // whether the app is growing.
 function WeekLine({ now, before }: { now: number; before: number }) {
   const change = before ? Math.round(((now - before) / before) * 100) : null;
-  const up = now >= before;
-  const Arrow = up ? ArrowUp : ArrowDown;
+  // The same as the week before is no change, not a rise: a grey dash.
+  const same = now === before;
+  const up = now > before;
+  const Arrow = same ? Minus : up ? ArrowUp : ArrowDown;
   return (
     <p className={cn(surface, 'flex items-center gap-2 px-4 py-3 text-sm')}>
-      <Arrow className={cn('size-4 shrink-0', up ? 'text-emerald-400' : 'text-enemy')} aria-hidden="true" />
+      <Arrow
+        className={cn('size-4 shrink-0', same ? 'text-muted-foreground' : up ? 'text-emerald-400' : 'text-enemy')}
+        aria-hidden="true"
+      />
       <span>
         <span className="font-semibold tabular-nums">{now}</span> opens in the last 7 days
-        {change !== null && (
-          <span className="text-muted-foreground">
-            , {up ? 'up' : 'down'} {Math.abs(change)}% from {before} the week before
-          </span>
+        {same ? (
+          <span className="text-muted-foreground">, the same as the week before</span>
+        ) : (
+          change !== null && (
+            <span className="text-muted-foreground">
+              , {up ? 'up' : 'down'} {Math.abs(change)}% from {before} the week before
+            </span>
+          )
         )}
       </span>
     </p>
   );
 }
 
-// Oldest on the left, today on the right; hover or focus a day to read it.
+// Oldest on the left, today on the right; hover or tap a day to read it.
 function useDay(days: DayUsage[]) {
   const [picked, setPicked] = useState<number | null>(null);
   const series = [...days].reverse();
@@ -290,15 +306,20 @@ function AsksChart({ days, limit }: { days: DayUsage[]; limit: number }) {
         {/* The daily limit: dashed, in the secondary text colour, named at its end. */}
         <div className="pointer-events-none absolute inset-x-0" style={{ top: line }} aria-hidden="true">
           <div className="border-t-[1.5px] border-dashed border-muted-foreground/70" />
-          <span className="absolute -top-5 end-0 text-xs text-muted-foreground">limit {limit}</span>
+          {/* Above the line, unless the line is at the top, where above would
+              run into the readout: then just under it. */}
+          <span className={cn('absolute end-0 text-xs text-muted-foreground', line < 20 ? 'top-1' : '-top-5')}>
+            limit {limit}
+          </span>
         </div>
       </div>
     </ChartFrame>
   );
 }
 
-// One column per day: thin bars, 2px apart, growing from one baseline. Each
-// day is focusable and named, so the numbers never need the mouse.
+// One column per day: thin bars, 2px apart, growing from one baseline. Hover
+// or tap a day to read it. Each day is named for a screen reader, but not a
+// tab stop: 28 of them stood before the table below, which has every number.
 function Bars({
   series,
   picked,
@@ -318,13 +339,11 @@ function Bars({
         {series.map((d, i) => (
           <div
             key={d.day}
-            tabIndex={0}
             role="img"
             aria-label={label(d)}
             onMouseEnter={() => onPick(i)}
-            onFocus={() => onPick(i)}
-            onBlur={() => onPick(null)}
-            className="group flex h-full flex-1 justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => onPick(i)}
+            className="flex h-full flex-1 justify-center"
           >
             <div
               className={cn(
