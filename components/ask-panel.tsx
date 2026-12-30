@@ -167,7 +167,8 @@ export function AskPanel({
           }}
           // What Gemini is asked is for the curious, not part of a draft, so
           // it sits behind a small button rather than a labelled one.
-          aria-label={showPrompt && !collapsed ? t.hidePrompt : t.showPrompt}
+          // Named for its button, as the page has two of these.
+          aria-label={`${showPrompt && !collapsed ? t.hidePrompt : t.showPrompt}: ${label}`}
           title={showPrompt && !collapsed ? t.hidePrompt : t.showPrompt}
           aria-pressed={showPrompt && !collapsed}
           className="size-11 shrink-0 text-muted-foreground"

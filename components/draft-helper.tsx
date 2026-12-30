@@ -697,7 +697,6 @@ export function DraftHelper() {
                   <HeroEntry
                     onChoose={(hero) => addPick(side, hero)}
                     unavailable={taken}
-                    autoFocus={side === 'enemy'}
                     portraits={portraits}
                   />
                 )}

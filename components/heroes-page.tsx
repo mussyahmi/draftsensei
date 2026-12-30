@@ -498,7 +498,8 @@ export function HeroesPage() {
                       ) : (
                         <span className="size-8 shrink-0 rounded-full bg-muted" />
                       )}
-                      <span className="truncate text-sm">{m.hero}</span>
+                      {/* Two lines rather than "Popol and K..." on a phone. */}
+                      <span className="line-clamp-2 text-sm leading-tight">{m.hero}</span>
                       <PatchMark hero={m.hero} />
                     </span>
                     {/* A screen reader gets each number with its column's name. */}

@@ -33,12 +33,17 @@ export function BanList({ bans, unavailable, portraits, meta, onChange }: Props)
   return (
     <div className="space-y-2">
       {bans.length < 10 && (
-        <HeroEntry
-          onChoose={(hero) => onChange([...bans, hero])}
-          unavailable={unavailable}
-          portraits={portraits}
-          placeholder={t.banHero}
-        />
+        // Bans come first in the game, so on a computer the page opens with
+        // the cursor here. As wide as the other hero boxes, not the page.
+        <div className="max-w-md">
+          <HeroEntry
+            onChoose={(hero) => onChange([...bans, hero])}
+            unavailable={unavailable}
+            portraits={portraits}
+            placeholder={t.banHero}
+            autoFocus
+          />
+        </div>
       )}
       {bans.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

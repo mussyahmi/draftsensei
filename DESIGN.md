@@ -134,8 +134,10 @@ Values live in `app/globals.css`; this section gives the rules.
   arrow beside a nerf arrow read as two different verdicts (review
   2026-12-30). Where the colour would be noise (a highlighted row), the
   number stays grey.
-- **Patch marks keep their meaning:** up arrow buffed, down arrow nerfed, dot
-  changed.
+- **Patch marks keep their meaning:** up arrow buffed, down arrow nerfed,
+  sideways arrow changed. Arrows mean the patch, nothing else.
+- **The gold dot means one thing:** the AI's doing, a hero it added or an
+  item it swapped for this enemy team, with "AI chose" or a label to say so.
 - **Red (`--destructive`) is rare:** delete, errors, and below-even numbers.
 - **Colour never works alone.** A team colour comes with the side's name, a
   win rate with its number above or below 50%, a status with a word or icon, so it reads
