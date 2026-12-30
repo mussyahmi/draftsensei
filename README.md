@@ -136,24 +136,27 @@ it. Two options:
 
 ## Releasing
 
-Every deploy gets a version, and every version gets a changelog entry. While
-working, note user-facing changes under **Unreleased** in
-[`CHANGELOG.md`](CHANGELOG.md). Then, before each deploy:
+Every day with a release gets one version and one changelog entry, the same
+as KiraPoket and MariSolat (the rules are at the top of
+[`CHANGELOG.md`](CHANGELOG.md)). While working, note player-facing changes
+under **Unreleased**. Then, before each deploy:
 
-1. Pick the next version: patch (`0.2.1`) for fixes only, minor (`0.3.0`)
-   for anything new.
-2. Bump it without a git tag: `npm version minor --no-git-tag-version`
-   (or `patch`).
-3. In `CHANGELOG.md`, rename **Unreleased** to `## [0.3.0] - YYYY-MM-DD` and
-   start a fresh empty **Unreleased** above it.
-4. `npm test`. It fails if the changelog's latest version does not match
-   `package.json`.
-5. Commit and push to `main`. App Hosting rolls it out on its own.
-6. Once the rollout is done, run `firebase deploy --only hosting`. The
+1. First release of the day: pick the next version, patch (`0.2.1`) for fixes
+   only, minor (`0.3.0`) for anything new, and bump it without a git tag:
+   `npm version minor --no-git-tag-version` (or `patch`). A later release the
+   same day keeps that version, unless it adds a feature to a day of fixes:
+   then raise the day's number to the next minor.
+2. In `CHANGELOG.md`, move the Unreleased lines into the day's entry
+   (`## [0.3.0] - YYYY-MM-DD`, under New and Fixes, 8 lines at most), and
+   leave **Unreleased** empty.
+3. `npm test`. It fails if the changelog's latest version does not match
+   `package.json`, or an entry breaks the rules.
+4. Commit and push to `main`. App Hosting rolls it out on its own.
+5. Once the rollout is done, run `firebase deploy --only hosting`. The
    draftsensei.web.app address goes through Firebase Hosting's CDN, which keeps
    the page for up to a year and is only cleared by a Hosting deploy, so
    without this it keeps serving the old version.
-7. Check the header on draftsensei.web.app shows the new version. Clicking it
+6. Check the header on draftsensei.web.app shows the new version. Clicking it
    opens the changelog for players; Unreleased is never shown.
 
 ## `legacy/`

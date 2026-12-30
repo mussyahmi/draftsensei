@@ -59,7 +59,7 @@ export function WhatsNewPage({ releases }: { releases: Release[] }) {
                             aria-hidden="true"
                             className={cn(
                               'mt-[0.45rem] size-1.5 shrink-0 rounded-full',
-                              s.heading === 'Added' ? 'bg-primary' : 'bg-muted-foreground/60',
+                              s.heading === 'New' ? 'bg-primary' : 'bg-muted-foreground/60',
                             )}
                           />
                           <span>{item}</span>
