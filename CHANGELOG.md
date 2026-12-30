@@ -19,19 +19,19 @@ Rules for every entry (the same as MariSolat's and KiraPoket's):
 
 ## Unreleased
 
-## [0.16.0] - 2026-12-30
+## [0.16.1] - 2026-12-30
 
 ### Added
 - A new look: the gold D logo, frosted glass bars and sheets, and rounder corners on every card and button.
-- On phones, a bar at the bottom takes you to Draft, Heroes and More with one thumb. On a computer the same links sit in the top bar.
-- Tap the round account button at the top for sign in, language, What's new, Give feedback and Buy me a coffee, all in one sheet.
+- On phones, a bar at the bottom takes you to Draft, Heroes and More with one thumb, and stays put while its highlight slides to the tab you tap. On a computer the same links sit in the top bar.
+- Tap the round account button at the top for sign in, language, What's new, Give feedback and Buy me a coffee, all in one sheet. Signed in, it shows your Google photo and name.
 - What's new has its own page, with every version on a timeline, newest first.
 - A More page with How to use, language, and what DraftSensei is: an unofficial fan app with no ads.
-- Give feedback sends your ideas and bugs to our feedback board, and Buy me a coffee shows a Buy Me a Coffee link and a DuitNow QR.
+- Give feedback opens a short note, then takes you to our feedback board for ideas and bugs. Buy me a coffee shows the DuitNow and Buy Me a Coffee codes, one at a time on phones.
 - Dori, the new mage from patch 2.2.38: type her in like any hero, with her counters, build and how to play. She starts in the mid lane.
 
 ### Changed
-- My heroes and New draft sit at the top of the draft page.
+- My heroes and New draft sit at the top of the draft page, and Draft cleared shows as a small notice at the top with Undo instead of pushing the page down.
 - Bahasa Melayu now uses the words players say in game: pick, ban, build, lane and rank.
 - Show prompt is now Show question, and error messages say what went wrong without codes.
 - Patch marks now follow patch 2.2.38a (with the Season 43 patch 2.2.38 before it): 43 heroes marked as buffed, nerfed or changed, each with what changed.

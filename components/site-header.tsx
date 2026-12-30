@@ -2,24 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Ellipsis, Swords, UsersRound } from 'lucide-react';
 import { HowToButton } from '@/components/how-to';
 import { useT } from '@/components/lang';
 import { Logo } from '@/components/logo';
 import { AccountSheet, type AccountProps } from '@/components/account-sheet';
-import type { Strings } from '@/lib/i18n';
+import { TABS, tabIndex } from '@/components/bottom-bar';
 import { cn } from '@/lib/utils';
 
-export type Page = 'draft' | 'heroes' | 'more' | 'whats-new';
+export type Page = 'draft' | 'heroes' | 'more' | 'whats-new' | 'stats';
 
-const TABS: { page: Page; href: string; label: (t: Strings) => string; Icon: typeof Swords }[] = [
-  { page: 'draft', href: '/', label: (t) => t.navDraft, Icon: Swords },
-  { page: 'heroes', href: '/heroes', label: (t) => t.navHeroes, Icon: UsersRound },
-  { page: 'more', href: '/more', label: (t) => t.navMore, Icon: Ellipsis },
-];
-
-// What's new is reached from More, so More stays lit there.
-const tabOf = (page: Page): Page => (page === 'whats-new' ? 'more' : page);
+const PAGE_PATH: Record<Page, string> = { draft: '/', heroes: '/heroes', more: '/more', 'whats-new': '/whats-new', stats: '/stats' };
 
 type Props = AccountProps & { page: Page };
 
@@ -30,7 +22,7 @@ type Props = AccountProps & { page: Page };
 export function SiteHeader({ page, ...account }: Props) {
   const t = useT();
   const scrolled = useScrolled();
-  const current = tabOf(page);
+  const current = tabIndex(PAGE_PATH[page]);
   return (
     <>
       <header
@@ -44,14 +36,14 @@ export function SiteHeader({ page, ...account }: Props) {
             <Logo />
           </Link>
           <nav className="mx-auto hidden items-center gap-1 lg:flex">
-            {TABS.map(({ page: p, href, label }) => (
+            {TABS.map(({ href, label }, i) => (
               <Link
-                key={p}
+                key={href}
                 href={href}
-                aria-current={current === p ? 'page' : undefined}
+                aria-current={current === i ? 'page' : undefined}
                 className={cn(
                   'rounded-full px-4 py-2 font-display text-sm uppercase tracking-wide',
-                  current === p ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-foreground',
+                  current === i ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {label(t)}
@@ -64,37 +56,7 @@ export function SiteHeader({ page, ...account }: Props) {
           </div>
         </div>
       </header>
-      <BottomBar current={current} />
     </>
-  );
-}
-
-// Phones and tablets: a floating glass bar with the three pages. Always full
-// size; it never hides on scroll.
-function BottomBar({ current }: { current: Page }) {
-  const t = useT();
-  return (
-    <nav
-      className="glass fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-sm items-stretch rounded-full p-1.5 lg:hidden"
-    >
-      {TABS.map(({ page, href, label, Icon }) => {
-        const on = current === page;
-        return (
-          <Link
-            key={page}
-            href={href}
-            aria-current={on ? 'page' : undefined}
-            className={cn(
-              'flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full active:scale-95',
-              on ? 'bg-white/[0.08] text-primary' : 'text-muted-foreground',
-            )}
-          >
-            <Icon className="size-[22px]" strokeWidth={on ? 2.4 : 1.8} />
-            <span className={cn('text-[11px] leading-none', on ? 'font-semibold' : 'font-medium')}>{label(t)}</span>
-          </Link>
-        );
-      })}
-    </nav>
   );
 }
 

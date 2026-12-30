@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Coffee, ExternalLink, Gift, MessageSquare } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useT } from '@/components/lang';
 import { cn } from '@/lib/utils';
 
@@ -81,6 +82,7 @@ export function MenuGroup({ children }: { children: ReactNode }) {
 export function SupportRows({ onNavigate }: { onNavigate?: () => void }) {
   const t = useT();
   const [coffee, setCoffee] = useState(false);
+  const [feedback, setFeedback] = useState(false);
   return (
     <>
       <li>
@@ -97,10 +99,9 @@ export function SupportRows({ onNavigate }: { onNavigate?: () => void }) {
           icon={<MessageSquare />}
           tint="bg-ally/15 text-ally"
           label={t.giveFeedback}
-          hint={t.feedbackHint}
-          href={FEEDBACK_URL}
-          external
+          onClick={() => setFeedback(true)}
         />
+        <FeedbackDialog open={feedback} onOpenChange={setFeedback} />
       </li>
       <li>
         <MenuRow
@@ -112,6 +113,38 @@ export function SupportRows({ onNavigate }: { onNavigate?: () => void }) {
         <CoffeeDialog open={coffee} onOpenChange={setCoffee} />
       </li>
     </>
+  );
+}
+
+// A dialog first, as in MariSolat and KiraPoket, so players know where they
+// are going before a new tab opens.
+export function FeedbackDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const t = useT();
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>{t.giveFeedback}</DialogTitle>
+          <DialogDescription>{t.feedbackBody}</DialogDescription>
+        </DialogHeader>
+        {/* Two full-width buttons, stacked, as in iOS and Android apps. */}
+        <div className="flex flex-col gap-2">
+          <a
+            href={FEEDBACK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => onOpenChange(false)}
+            className={cn(buttonVariants(), 'h-11 w-full rounded-full')}
+          >
+            {t.feedbackOpen}
+            <ExternalLink />
+          </a>
+          <Button variant="outline" className="h-11 w-full rounded-full" onClick={() => onOpenChange(false)}>
+            {t.cancel}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

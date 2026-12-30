@@ -124,6 +124,30 @@
     --glass-opacity: 0.97;
   }
 }
+/* Sonner on phones sets left, right and width: 100%, so the box spills past
+   the screen's right edge and Safari widens the page. Let left and right set
+   the width (the fix MariSolat found). */
+@media (max-width: 600px) {
+  [data-sonner-toaster][data-sonner-toaster] {
+    width: auto;
+  }
+}
+
+/* Toasts as frosted glass, over sonner's own shadow and background. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'].toast-glass {
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  backdrop-filter: blur(28px) saturate(1.8);
+  box-shadow: var(--glass-shadow), var(--glass-rim);
+}
+
+/* The bottom bar's pill stretching as it slides to a new tab. */
+@keyframes pill-stretch {
+  0% { transform: scale(1, 1); }
+  35% { transform: scale(1.28, 0.9); }
+  70% { transform: scale(0.96, 1.03); }
+  100% { transform: scale(1, 1); }
+}
+
 /* Motion off when the player asks: sheets and dialogs appear in place. */
 @media (prefers-reduced-motion: reduce) {
   *,

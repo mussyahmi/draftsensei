@@ -97,14 +97,19 @@ A new screen states its question before it is designed.
 - The top bar is clear at the top of the page and turns to glass once the
   page scrolls under it.
 - **Phones: a floating glass bottom bar** with Draft, Heroes and More. Lucide
-  icons, the selected tab in gold with a bolder icon and a semibold label. It is always full
+  icons, the selected tab in gold with a bolder icon and a semibold label.
+  The bar lives in the root layout (`components/bottom-bar.tsx`), never in a
+  page, so it stays put between pages and its pill slides on a spring, as in
+  MariSolat. It is always full
   size and never hides on scroll. Desktop (lg and up) has no bottom bar.
 - **The avatar opens the account sheet:** a bottom sheet on phones. It holds who is signed in (or Sign in with Google),
   language, What's new, Give feedback, Buy me a coffee, and Sign out last.
   Buy me a coffee opens a centred dialog, as in MariSolat: on phones one
   code at a time (DuitNow first) with arrows and dots, big enough for another
   phone to scan; on wide screens both side by side. Never a sheet on a sheet.
-  On a wide screen the same sheet is a centred dialog.
+  On a wide screen the same sheet is a centred dialog. Signed in, it shows
+  the Google photo (over the first letter while it loads), name and email.
+  Give feedback opens a short dialog first (Open feedback board, Cancel).
 - **More** is a page with the same rows plus How to use and About (the
   unofficial fan app line, no ads, the data sources).
 - Language lives in the account sheet and More, not in the top bar.
@@ -211,8 +216,9 @@ Portraits are circles.
   stand out.
 - **Glass is for things that float over content only:** the top bar once
   scrolled, the bottom bar, sheets, pop-overs, tooltips and toasts. Use the
-  `glass` utilities in `app/globals.css`. Bars are about 80% opaque; sheets
-  and dialogs, which hold reading, are 94% so the page behind never competes, and become solid when the browser can't blur or the
+  `glass` utilities in `app/globals.css`. Bars are about 80% opaque. Anything
+  that holds reading is near solid so the page behind never competes: sheets
+  and dialogs 97%, tips and pick lists 100% (the glass edge and shadow stay), and become solid when the browser can't blur or the
   player asks for less transparency.
 - **Never put glass on a card in the page.**
 - **Pop-ups on phones are bottom sheets** with a drag handle; on wide
@@ -323,3 +329,7 @@ the group, never a row inside it.
 - [ ] Screenshotted and audited against the `refactoring-ui` skill.
 - [ ] Reviewed with `/unslop-anything review` (the changed screen); fix what it finds or note why not.
 - [ ] If it breaks a rule here, this file changed first, with agreement.
+
+- **Short notices are toasts** (sonner, `components/ui/sonner.tsx`), as in
+  MariSolat and KiraPoket: glass, top centre, with one action such as Undo.
+  Never a box pushed into the page.

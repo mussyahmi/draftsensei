@@ -36,7 +36,7 @@ export function Tip({
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner sideOffset={6} collisionPadding={16} className="z-50">
-          <Popover.Popup className="w-[min(20rem,calc(100vw-2rem))] space-y-1.5 rounded-field glass p-3 text-sm shadow-2xl shadow-black/50 ring-1 ring-white/10">
+          <Popover.Popup className="w-[min(20rem,calc(100vw-2rem))] space-y-1.5 rounded-field glass [--glass-opacity:1] p-3 text-sm shadow-2xl shadow-black/50 ring-1 ring-white/10">
             {body}
           </Popover.Popup>
         </Popover.Positioner>

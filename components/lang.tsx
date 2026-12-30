@@ -1,12 +1,15 @@
 'use client';
 
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import { LANGS, STRINGS, type Lang, type Strings } from '@/lib/i18n';
+import { reportLang } from '@/lib/lang-store';
 import { cn } from '@/lib/utils';
 
 const LangContext = createContext<Strings>(STRINGS.en);
 
 export function LangProvider({ lang, children }: { lang: Lang; children: React.ReactNode }) {
+  // The bottom bar sits outside the page, so it hears the language from here.
+  useEffect(() => reportLang(lang), [lang]);
   return <LangContext.Provider value={STRINGS[lang]}>{children}</LangContext.Provider>;
 }
 

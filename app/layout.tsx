@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Barlow, Barlow_Condensed } from 'next/font/google';
+import { BottomBar } from '@/components/bottom-bar';
+import { Toaster } from '@/components/ui/sonner';
 import './globals.css';
 
 const body = Barlow({
@@ -38,6 +40,8 @@ export default function RootLayout({
       {/* Room under the page for the bottom bar on phones and tablets. */}
       <body className="min-h-full flex flex-col bg-background text-foreground pb-28 lg:pb-0">
         {children}
+        <BottomBar />
+        <Toaster />
       </body>
     </html>
   );

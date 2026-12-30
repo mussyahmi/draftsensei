@@ -39,7 +39,7 @@ export function AccountSheet({
   const t = useT();
   const [open, setOpen] = useState(false);
   const owner = useOwner(account?.uid);
-  const initial = account?.email?.[0]?.toUpperCase();
+  const initial = (account?.name ?? account?.email)?.trim().charAt(0).toUpperCase() || undefined;
 
   return (
     <>
@@ -51,13 +51,18 @@ export function AccountSheet({
         title={account?.email ?? t.account}
         className="grid size-11 shrink-0 place-items-center rounded-full sm:size-9"
       >
-        <span
-          className={cn(
-            'relative grid size-9 place-items-center rounded-full font-display text-base font-semibold sm:size-8',
-            account ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground',
+        <span className="relative">
+          {busy ? (
+            <span className="grid size-9 place-items-center rounded-full bg-secondary sm:size-8">
+              <Loader2 className="size-4 animate-spin" />
+            </span>
+          ) : account ? (
+            <Avatar photo={account.photo} initial={initial} className="size-9 text-base sm:size-8" />
+          ) : (
+            <span className="grid size-9 place-items-center rounded-full bg-secondary text-muted-foreground sm:size-8">
+              <UserRound className="size-4" />
+            </span>
           )}
-        >
-          {busy ? <Loader2 className="size-4 animate-spin" /> : (initial ?? <UserRound className="size-4" />)}
           {problem && (
             <span className="absolute -end-0.5 -top-0.5 size-2.5 rounded-full bg-destructive ring-2 ring-background" />
           )}
@@ -72,16 +77,20 @@ export function AccountSheet({
           </DialogHeader>
 
           {account ? (
-            <div className="flex items-center gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary font-display text-lg font-semibold text-primary-foreground">
-                {initial ?? <UserRound className="size-5" />}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate font-semibold">{account.email ?? t.signedIn}</span>
-                <span className={cn('block text-sm', problem ? 'text-destructive' : 'text-muted-foreground')}>
-                  {problem ?? t.savedToAccount}
+            // Who is signed in, as MariSolat shows it: Google photo, name, email.
+            <div className="space-y-2 rounded-card bg-muted/50 p-3">
+              <div className="flex items-center gap-3">
+                <Avatar photo={account.photo} initial={initial} className="size-11 text-lg" />
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{account.name ?? account.email ?? t.signedIn}</span>
+                  {account.name && account.email && (
+                    <span className="block truncate text-sm text-muted-foreground">{account.email}</span>
+                  )}
                 </span>
-              </span>
+              </div>
+              <p className={cn('text-sm', problem ? 'text-destructive' : 'text-muted-foreground')}>
+                {problem ?? t.savedToAccount}
+              </p>
             </div>
           ) : (
             canSignIn && (
@@ -164,4 +173,34 @@ function useOwner(uid: string | undefined) {
     };
   }, [uid]);
   return owner;
+}
+
+// The Google photo over the first letter, so a slow or failed photo still
+// shows the letter (as on iOS and Android, and in MariSolat).
+function Avatar({ photo, initial, className }: { photo: string | null; initial?: string; className?: string }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const show = !!photo && failed !== photo;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-primary font-display font-semibold text-primary-foreground',
+        className,
+      )}
+    >
+      {initial ?? <UserRound className="size-1/2" />}
+      {show && (
+        // eslint-disable-next-line @next/next/no-img-element -- a small Google photo; next/image would proxy it for nothing
+        <img
+          src={photo}
+          alt=""
+          referrerPolicy="no-referrer"
+          onLoad={() => setLoaded(photo)}
+          onError={() => setFailed(photo)}
+          className={cn('absolute inset-0 size-full object-cover transition-opacity', loaded === photo ? 'opacity-100' : 'opacity-0')}
+        />
+      )}
+    </span>
+  );
 }

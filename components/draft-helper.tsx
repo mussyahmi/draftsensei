@@ -65,6 +65,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { LangProvider } from '@/components/lang';
 import { SiteHeader } from '@/components/site-header';
+import { toast } from 'sonner';
 import { STRINGS, langFor, type Strings } from '@/lib/i18n';
 
 // The page asks twice: which hero to pick, then how to build them.
@@ -522,18 +523,23 @@ export function DraftHelper() {
     }));
   };
 
-  // A slip of the thumb on New draft should not cost the whole board.
-  const [undo, setUndo] = useState<{ draft: Draft; answers: Record<Phase, Answer | null> } | null>(null);
-  useEffect(() => {
-    if (!undo) return;
-    const timer = setTimeout(() => setUndo(null), UNDO_MS);
-    return () => clearTimeout(timer);
-  }, [undo]);
-
   const resetDraft = () => {
-    // An empty board has nothing to bring back, and must not replace a draft
-    // the last press could still restore.
-    if (!isEmptyDraft(draft)) setUndo({ draft, answers });
+    // A slip of the thumb on New draft should not cost the whole board: a
+    // toast over the page, as in MariSolat and KiraPoket, offers it back. An
+    // empty board has nothing to bring back, so it shows nothing.
+    if (!isEmptyDraft(draft)) {
+      const before = { draft, answers };
+      toast(t.draftCleared, {
+        duration: UNDO_MS,
+        action: {
+          label: t.undo,
+          onClick: () => {
+            setDraft(before.draft);
+            setAnswers(before.answers);
+          },
+        },
+      });
+    }
     // Lane, rank and language are about the player, not the draft, so they stay.
     setDraft((d) => ({ ...newDraft(), myLane: d.myLane, rank: d.rank, lang: d.lang }));
     setAnswers({ pick: null, build: null });
@@ -595,23 +601,6 @@ export function DraftHelper() {
             {t.newDraft}
           </Button>
         </div>
-        {undo && (
-          <p role="status" className="flex items-center justify-between gap-2 rounded-full bg-card ps-4 pe-1 py-1 text-sm">
-            {t.draftCleared}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-9 text-primary sm:h-7"
-              onClick={() => {
-                setDraft(undo.draft);
-                setAnswers(undo.answers);
-                setUndo(null);
-              }}
-            >
-              {t.undo}
-            </Button>
-          </p>
-        )}
         {/* Groups sit further apart than the parts inside them, so it reads
             which heading and box belong together. */}
         {/* Who is playing: set once, so it sits above the numbered steps of

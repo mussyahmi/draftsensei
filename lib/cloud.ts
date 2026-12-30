@@ -11,10 +11,11 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { firebase, firebaseReady } from './firebase';
 import { readSnapshot, type Snapshot } from './sync';
 
-export type Account = { uid: string; email: string | null };
+// Name and photo come from the Google account, for the avatar and the sheet.
+export type Account = { uid: string; email: string | null; name: string | null; photo: string | null };
 
 const asAccount = (user: User | null): Account | null =>
-  user ? { uid: user.uid, email: user.email } : null;
+  user ? { uid: user.uid, email: user.email, name: user.displayName, photo: user.photoURL } : null;
 
 /** Calls back with the signed-in account, or null. Returns an unsubscribe. */
 export function watchAccount(onChange: (account: Account | null) => void) {
