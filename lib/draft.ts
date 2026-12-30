@@ -225,7 +225,13 @@ export function buildPrompt(draft: Draft) {
     '- 6 items, numbered 1 to 6, names only, no other notes',
     '- order them by when to buy',
     '- exactly one pair of boots',
-    ...(damageHero ? [`- ${aRole} needs its damage items: at most one defense item besides boots, and one ${aRole} builds`] : []),
+    // Gemini still gave Gord, a mage, Dominance Ice, a tank item, so the
+    // defense item is spelled out as one with the hero's own stats.
+    ...(damageHero
+      ? [`- ${aRole} needs its damage items: at most one defense item besides boots, and one ${aRole} builds, with ${role} stats, never a tank item`]
+      : []),
+    // Gord's Dominance Ice came next to Glowing Wand, and anti-heal does not stack.
+    '- at most one anti-heal item: anti-heal does not stack',
     ...(blessing ? [`- boots first, and name which ${blessing} to put on them`] : []),
     '',
     asked,

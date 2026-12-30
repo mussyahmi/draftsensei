@@ -64,6 +64,7 @@ test('build prompt names my hero and lane and asks for the gameplay guide', () =
     '- 6 items, numbered 1 to 6, names only, no other notes',
     '- order them by when to buy',
     '- exactly one pair of boots',
+    '- at most one anti-heal item: anti-heal does not stack',
     '',
     'then 3 short lines, each starting with its label: Help first:, Ult on:, Win condition:',
     'the first label names a teammate from my team to support first, the second an enemy hero to use my ultimate on',
@@ -120,8 +121,15 @@ test('build prompt keeps a damage hero on damage items, with one defense item at
   const prompt = buildPrompt(lean);
   expect(prompt).toMatch(/^suggest mobile legends spell and item build for dori \(mid lane\), a mage\n/);
   expect(prompt).toContain(
-    '- a mage needs its damage items: at most one defense item besides boots, and one a mage builds',
+    '- a mage needs its damage items: at most one defense item besides boots, and one a mage builds, with mage stats, never a tank item',
   );
+});
+
+// Gemini gave Gord Dominance Ice next to Glowing Wand: a tank item, and a
+// second anti-heal that does not stack with the first.
+test('build prompt never asks for two anti-heal items', () => {
+  expect(buildPrompt(draft)).toContain('- at most one anti-heal item: anti-heal does not stack');
+  expect(buildPrompt({ ...draft, myHero: 'Tigreal' })).toContain('- at most one anti-heal item');
 });
 
 test('an assassin reads as an assassin', () => {

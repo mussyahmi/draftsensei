@@ -19,7 +19,7 @@ Rules for every entry (the same as MariSolat's and KiraPoket's):
 
 ## Unreleased
 
-## [0.16.1] - 2026-12-30
+## [0.16.2] - 2026-12-30
 
 ### Added
 - A new look: the gold D logo, frosted glass bars and sheets, and rounder corners on every card and button.
@@ -40,7 +40,7 @@ Rules for every entry (the same as MariSolat's and KiraPoket's):
 
 ### Fixed
 - Long item names no longer break mid-word or with a hyphen on phones. Build items sit in two rows of three on small screens, and whole words move to the next line.
-- Ask no longer fills a mage, marksman or assassin build with tank items. It keeps their damage items, with at most one defense item besides boots.
+- Ask no longer fills a mage, marksman or assassin build with tank items. It keeps their damage items, with at most one defense item besides boots, and that one has their own stats (Winter Crown for a mage, not Dominance Ice). It never suggests two anti-heal items either, since they don't stack.
 - Ask no longer suggests jungle boots for a hero outside the jungle, or roam boots for a hero who isn't roaming.
 - Ask could show only 5 items for a new hero like Dori. The empty slot is now filled from her other ranked builds.
 

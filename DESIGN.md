@@ -106,7 +106,9 @@ A new screen states its question before it is designed.
   language, What's new, Give feedback, Buy me a coffee, and Sign out last.
   Buy me a coffee opens a centred dialog, as in MariSolat: on phones one
   code at a time (DuitNow first) with arrows and dots, big enough for another
-  phone to scan; on wide screens both side by side. Never a sheet on a sheet.
+  phone to scan; on wide screens both side by side. Never a sheet on a sheet:
+  a dialog opened from the account sheet gets its own veil, so the sheet stays
+  whole but dimmed behind it.
   On a wide screen the same sheet is a centred dialog. Signed in, it shows
   the Google photo (over the first letter while it loads), name and email.
   Give feedback opens a short dialog first (Open feedback board, Cancel).
