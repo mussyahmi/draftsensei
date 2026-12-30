@@ -218,7 +218,7 @@ Portraits are circles.
   stand out.
 - **Glass is for things that float over content only:** the top bar once
   scrolled, the bottom bar, sheets, pop-overs, tooltips and toasts. Use the
-  `glass` utilities in `app/globals.css`. Bars are about 80% opaque. Anything
+  `glass` utilities in `app/globals.css`. Bars are about 95% opaque: at 80% the hero portraits and ban chips scrolling under them showed through and fought the labels. Anything
   that holds reading is near solid so the page behind never competes: sheets
   and dialogs 97%, tips and pick lists 100% (the glass edge and shadow stay), and become solid when the browser can't blur or the
   player asks for less transparency.

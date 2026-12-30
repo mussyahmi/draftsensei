@@ -19,7 +19,7 @@ Rules for every entry (the same as MariSolat's and KiraPoket's):
 
 ## Unreleased
 
-## [0.16.2] - 2026-12-30
+## [0.16.3] - 2026-12-30
 
 ### Added
 - A new look: the gold D logo, frosted glass bars and sheets, and rounder corners on every card and button.
