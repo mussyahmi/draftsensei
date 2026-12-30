@@ -73,7 +73,7 @@ A new screen states its question before it is designed.
 
 ### Conventions we follow (don't break)
 - Dark theme. Navy surfaces with one gold accent.
-- Green up, red down for win rates and changes, always with an arrow or sign.
+- Green for good, red for bad, never by colour alone: a win rate's number is its own sign, a patch change has its arrow.
 - Round hero portraits in pill chips; pill filters for lane, rank and role.
 - "Updated X ago" and the patch on every data page.
 - A square logo mark plus the wordmark at the top left of every page.
@@ -129,14 +129,16 @@ Values live in `app/globals.css`; this section gives the rules.
 - **Two team colours, fixed:** ally blue (`--ally`) and enemy red
   (`--enemy`). Your side is always blue and theirs always red, on every
   screen.
-- **Win rates:** green for up or above even, red for down or below, and a
-  dash for about even. The arrow carries the colour; the number stays
-  readable in the normal text colour where space is tight.
+- **Win rates:** the number itself is green above even, red below, and grey
+  about even, with no arrow: arrows are kept for patch marks, and a win
+  arrow beside a nerf arrow read as two different verdicts (review
+  2026-12-30). Where the colour would be noise (a highlighted row), the
+  number stays grey.
 - **Patch marks keep their meaning:** up arrow buffed, down arrow nerfed, dot
   changed.
 - **Red (`--destructive`) is rare:** delete, errors, and below-even numbers.
 - **Colour never works alone.** A team colour comes with the side's name, a
-  win rate with its sign or arrow, a status with a word or icon, so it reads
+  win rate with its number above or below 50%, a status with a word or icon, so it reads
   for colour-blind players and in bright sunlight.
 - **Large areas stay neutral:** navy cards on a deeper navy page. Strong
   colour goes on icons, small accents and number text, never a big block.

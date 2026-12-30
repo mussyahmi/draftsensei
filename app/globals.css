@@ -95,6 +95,9 @@
   --sidebar-ring: #f0b43c;
   /* Glass, for things that float over content only (DESIGN.md section 7). */
   --glass-opacity: 0.95;
+  /* The sticky site header's height, for anything that sticks just under it
+     (62px on phones, 54px from lg, where the buttons are smaller). */
+  --header-h: 3.875rem;
   --glass-edge: rgb(255 255 255 / 0.1);
   --glass-shadow: 0 10px 28px -8px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.25);
   --glass-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.14), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
@@ -156,6 +159,11 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+@media (width >= 64rem) {
+  :root {
+    --header-h: 3.375rem;
   }
 }
 @media (prefers-reduced-transparency: reduce) {

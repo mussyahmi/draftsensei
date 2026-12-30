@@ -375,7 +375,7 @@ export function HeroesPage() {
             wider just puts a gap between a name and its numbers. */}
         <div className="max-w-3xl space-y-4">
         <div>
-          <h2 className="font-display text-lg uppercase tracking-wide">{t.heroesTitle}</h2>
+          <h1 className="font-display text-2xl uppercase tracking-wide">{t.heroesTitle}</h1>
           <p className="text-sm text-muted-foreground">{t.heroesHint}</p>
           {/* The hint above already says it is this week's games. */}
           {freshness && <p className="mt-1 text-xs text-muted-foreground">{freshness}</p>}
@@ -457,8 +457,9 @@ export function HeroesPage() {
         {heroes && !heroes.length && <p className="text-sm text-muted-foreground">{t.heroNoData}</p>}
         {heroes && heroes.length > 0 && (
           <div className={surface}>
-            {/* The titles stay in view down all 133 rows. */}
-            <div className={cn(ROW, 'sticky top-0 z-10 rounded-t-lg bg-card')}>
+            {/* The titles stay in view down all 134 rows, just under the site
+                header, which is sticky at the top too and would cover them. */}
+            <div className={cn(ROW, 'sticky top-(--header-h) z-10 rounded-t-lg bg-card')}>
               <span className="text-xs text-muted-foreground">
                 {t.heroCount(shown.length)}
               </span>
@@ -500,9 +501,19 @@ export function HeroesPage() {
                       <span className="truncate text-sm">{m.hero}</span>
                       <PatchMark hero={m.hero} />
                     </span>
-                    <WinRate win={m.win} className="justify-end" />
-                    <span className="text-end text-xs tabular-nums text-muted-foreground">{percent(m.ban)}</span>
-                    <span className="text-end text-xs tabular-nums text-muted-foreground">{percent(m.pick)}</span>
+                    {/* A screen reader gets each number with its column's name. */}
+                    <span className="flex justify-end">
+                      <span className="sr-only">{t.heroWin} </span>
+                      <WinRate win={m.win} />
+                    </span>
+                    <span className="text-end text-xs tabular-nums text-muted-foreground">
+                      <span className="sr-only">{t.heroBan} </span>
+                      {percent(m.ban)}
+                    </span>
+                    <span className="text-end text-xs tabular-nums text-muted-foreground">
+                      <span className="sr-only">{t.heroPick} </span>
+                      {percent(m.pick)}
+                    </span>
                     <ChevronDown
                       className={cn('size-4 justify-self-end text-muted-foreground transition-transform', open === m.hero && 'rotate-180')}
                     />

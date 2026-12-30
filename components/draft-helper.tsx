@@ -587,6 +587,7 @@ export function DraftHelper() {
       />
 
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-14 px-4 py-4">
+        <h1 className="sr-only">{t.navDraft}</h1>
         {/* The draft's own tools, out of the top bar (DESIGN.md section 2). Its
             own bottom margin replaces the page gap, so it sits close to the board. */}
         <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
