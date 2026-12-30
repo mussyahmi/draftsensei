@@ -30,7 +30,7 @@ Rules for every entry (the same as KiraPoket's and MariSolat's):
 ### New
 - A new look: the gold D logo, frosted glass bars and sheets that stay easy to read over the page, and rounder corners on every card and button. On phones, a bar at the bottom takes you to Draft, Heroes and More with one thumb, and its highlight slides to the tab you tap.
 - Tap the round account button at the top for sign in, language, What's new, Give feedback and Buy me a coffee, all in one sheet. Signed in, it shows your Google photo and name. Give feedback and Buy me a coffee open on top of it, and the sheet is still there when you close them.
-- What's new has its own page, with every version on a timeline, and a More page has How to use, language, and what DraftSensei is: an unofficial fan app with no ads.
+- What's new has its own page, with every version on a timeline, five to a page, and a More page has How to use, language, and what DraftSensei is: an unofficial fan app with no ads.
 - Dori, the new mage from patch 2.2.38: type her in like any hero, with her counters, build and how to play. Patch marks now follow patch 2.2.38a: 43 heroes marked as buffed, nerfed or changed, each with what changed.
 
 ### Fixes

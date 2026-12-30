@@ -44,6 +44,10 @@ const en = {
   coffeeShow: (label: string) => `Show ${label}`,
   latest: 'Latest',
   whatsNewHint: 'What changed in DraftSensei, newest first.',
+  whatsNewPages: "What's new pages",
+  newer: 'Newer',
+  older: 'Older',
+  pageOf: (p: number, n: number) => `Page ${p} of ${n}`,
   moreTitle: 'More',
   about: 'About',
   aboutBody:
@@ -249,6 +253,10 @@ const ms: Strings = {
   coffeeShow: (label) => `Tunjuk ${label}`,
   latest: 'Terkini',
   whatsNewHint: 'Perubahan dalam DraftSensei, yang terbaharu dahulu.',
+  whatsNewPages: 'Halaman Apa yang baharu',
+  newer: 'Lebih baharu',
+  older: 'Lebih lama',
+  pageOf: (p: number, n: number) => `Halaman ${p} daripada ${n}`,
   moreTitle: 'Lagi',
   about: 'Tentang',
   aboutBody:
@@ -447,6 +455,10 @@ const id: Strings = {
   coffeeShow: (label) => `Tampilkan ${label}`,
   latest: 'Terbaru',
   whatsNewHint: 'Perubahan di DraftSensei, yang terbaru dulu.',
+  whatsNewPages: 'Halaman Yang baru',
+  newer: 'Lebih baru',
+  older: 'Lebih lama',
+  pageOf: (p: number, n: number) => `Halaman ${p} dari ${n}`,
   moreTitle: 'Lainnya',
   about: 'Tentang',
   aboutBody:

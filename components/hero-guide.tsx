@@ -28,7 +28,7 @@ function SkillTip({ skill, size = 'size-10' }: { skill: Skill; size?: string }) 
 // How the game itself says to play a hero: which skill to level first, and
 // its combos with the tip that goes with each. Every skill says what it does
 // when tapped.
-export function HeroGuide({ hero }: { hero: string }) {
+export function HeroGuide({ hero, flat }: { hero: string; flat?: boolean }) {
   const t = useT();
   const [guide, setGuide] = useState<{
     hero: string;
@@ -52,7 +52,9 @@ export function HeroGuide({ hero }: { hero: string }) {
   const g = shown?.value;
 
   return (
-    <div className={cn('space-y-5 p-3', surface)}>
+    // Flat inside an open Heroes row, which is already on a card: a card in a
+    // card showed two corner curves at the bottom of the list.
+    <div className={cn('space-y-5', flat ? 'pt-2' : cn('p-3', surface))}>
       <div className="space-y-1">
         <h3 className="font-display text-sm tracking-widest text-muted-foreground uppercase">{t.howToPlay}</h3>
         <p className="text-xs text-muted-foreground">{t.howToPlayHint}</p>

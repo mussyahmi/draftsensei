@@ -234,7 +234,7 @@ function HeroPanel({
       )}
 
       {shownBuild?.value && <InstantBuild top={shownBuild.value} wide />}
-      <HeroGuide hero={hero} />
+      <HeroGuide hero={hero} flat />
     </div>
   );
 }
@@ -456,7 +456,9 @@ export function HeroesPage() {
         {!heroes && shownTrouble !== 'failed' && <ListLoading label={t.heroLoading} />}
         {heroes && !heroes.length && <p className="text-sm text-muted-foreground">{t.heroNoData}</p>}
         {heroes && heroes.length > 0 && (
-          <div className={surface}>
+          // overflow-clip keeps the hover and open-row backgrounds inside the
+          // round corners; unlike overflow-hidden it leaves the titles sticky.
+          <div className={cn(surface, 'overflow-clip')}>
             {/* The titles stay in view down all 134 rows, just under the site
                 header, which is sticky at the top too and would cover them. */}
             <div className={cn(ROW, 'sticky top-(--header-h) z-10 rounded-t-lg bg-card')}>
