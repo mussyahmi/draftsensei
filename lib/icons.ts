@@ -1,4 +1,5 @@
 import type { Lane } from './draft';
+import { HERO_PROFILES } from './hero-profiles';
 
 // Picks out which item or battle spell a line of a build answer is about, so
 // the answer bar can put its icon beside it.
@@ -166,4 +167,25 @@ export function laneBoots(text: string, lane: Lane): string {
   if (lane !== 'jungle') out = out.replace(JUNGLE_BLESSING, '$1');
   if (lane !== 'roam') out = out.replace(ROAM_BLESSING, '$1');
   return out;
+}
+
+const isHero = (name: string) =>
+  Object.keys(HERO_PROFILES).some((h) => same(h, name));
+
+/**
+ * A swapped item's line says which enemies it is for. Asked for one or two,
+ * Gemini still lists four or five (all the physical enemies, say), which says
+ * nothing, so a line that is only hero names keeps the first two.
+ */
+export function twoFoes(text: string): string {
+  return text
+    .split('\n')
+    .map((line) => {
+      const m = line.match(/^([^:\d][^:]*):\s*(.+)$/);
+      if (!m) return line;
+      const names = m[2].split(/\s*,\s*|\s+and\s+|\s+dan\s+/i).map((n) => n.trim().replace(/\.$/, '')).filter(Boolean);
+      if (names.length < 3 || !names.every(isHero)) return line;
+      return `${m[1]}: ${names[0]} and ${names[1]}`;
+    })
+    .join('\n');
 }

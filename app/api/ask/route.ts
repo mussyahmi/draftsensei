@@ -11,7 +11,7 @@ import {
 import { loadBuilds, loadCatalog } from '@/lib/arena';
 import { loadTopBuild } from '@/lib/top-build';
 import { buildLines } from '@/lib/builds';
-import { laneBoots, oneBoots } from '@/lib/icons';
+import { laneBoots, oneBoots, twoFoes } from '@/lib/icons';
 import { LANES, RANKS } from '@/lib/draft';
 import { matchupData, picksFrom } from '@/lib/matchups';
 import { countAsk } from '@/lib/quota-store';
@@ -66,7 +66,8 @@ export async function POST(request: Request) {
   let shownItems: string[] = [];
   let spareItems: string[] = [];
   // Boots the lane can buy, then one pair of them, whatever Gemini says.
-  const tidyBuild = (said: string) => oneBoots(myLane ? laneBoots(said, myLane) : said, shownItems, spareItems);
+  const tidyBuild = (said: string) =>
+    twoFoes(oneBoots(myLane ? laneBoots(said, myLane) : said, shownItems, spareItems));
   if (build === true && typeof hero === 'string' && hero && myLane) {
     const myRank = RANKS.find((r) => r.key === rank)?.key ?? 'all';
     // When the page already shows a build, the answer adjusts that one, so
@@ -85,7 +86,8 @@ export async function POST(request: Request) {
         `items: ${shown.items.join(', ')}`.toLowerCase(),
         'adjust it for this enemy team: keep its battle spell, emblem and talents, keep every item that still fits, and swap only the items this enemy team calls for',
         'it has one pair of boots: if this enemy team calls for other boots, they replace those boots, never another item',
-        'once all 6 items are listed, for each item you swapped in, add one line with no number or bullet, as item name: the enemy it is for, 6 words max; no such line for an item you kept',
+        // Gemini listed four or five enemies per item, so it is told how many.
+        'once all 6 items are listed, for each item you swapped in, add one line with no number or bullet, as item name: the one or two enemies it is for most, 6 words max; no such line for an item you kept',
       ].join('\n');
     } else if (lines.length) {
       asking = [

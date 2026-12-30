@@ -36,7 +36,7 @@ Rules for every entry (the same as KiraPoket's and MariSolat's):
 ### Fixes
 - A tidier draft page: My heroes and New draft sit at the top, Draft cleared is a small notice with Undo instead of pushing the page down, and long item names move to the next line as whole words on phones.
 - Clearer words: Bahasa Melayu uses what players say in game (pick, ban, build, lane, rank), Show prompt is now Show question, and errors say what went wrong without codes.
-- Ask builds make more sense: a mage, marksman or assassin keeps its damage items, with at most one defense item of its own kind (Winter Crown for a mage, not Dominance Ice), never two anti-heal items, one pair of boots with a blessing your lane can buy, and always 6 items, even for a new hero like Dori.
+- Ask builds make more sense: a mage, marksman or assassin keeps its damage items, with at most one defense item of its own kind (Winter Crown for a mage, not Dominance Ice), never two anti-heal items, one pair of boots with a blessing your lane can buy, and always 6 items, even for a new hero like Dori. Each swapped item names the one or two enemies it is for, and Ult on names an enemy carry, not a tank.
 - Best with on the Heroes page leaves out heroes who only play the same lane, since the two are seldom on one team.
 
 ## [0.14.0] - 2026-12-29

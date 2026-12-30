@@ -169,7 +169,7 @@ test('a build ask has Gemini adjust the build the player already sees', async ()
     'items: flask of the oasis, glowing wand',
     'adjust it for this enemy team: keep its battle spell, emblem and talents, keep every item that still fits, and swap only the items this enemy team calls for',
     'it has one pair of boots: if this enemy team calls for other boots, they replace those boots, never another item',
-    'once all 6 items are listed, for each item you swapped in, add one line with no number or bullet, as item name: the enemy it is for, 6 words max; no such line for an item you kept',
+    'once all 6 items are listed, for each item you swapped in, add one line with no number or bullet, as item name: the one or two enemies it is for most, 6 words max; no such line for an item you kept',
   ].join('\n'));
 });
 

@@ -183,16 +183,22 @@ const ADVICE_LABELS: Record<Lang, { help: string; ult: string; win: string }> = 
 };
 
 // Gemini read "help first" as "deal with first" and named an enemy, so spell
-// out who each line is about.
+// out who each line is about. Ult on once named Franco, a tank, for Gord.
 const ADVICE_MEANING =
-  'the first label names a teammate from my team to support first, the second an enemy hero to use my ultimate on';
+  'the first label names a teammate from my team to support first, the second an enemy carry (a damage dealer, not a tank) to use my ultimate on';
 // With no teammate entered yet there is nobody to name, and Gemini fills the
 // label with an enemy, so it is not asked for.
-const ADVICE_NO_TEAM = 'the first label names an enemy hero to use my ultimate on';
+const ADVICE_NO_TEAM = 'the first label names an enemy carry (a damage dealer, not a tank) to use my ultimate on';
 
 // Heroes whose job is damage. Told only to favour defense, Gemini gave Dori, a
 // mage, two tank items in place of her burst items, so these keep theirs.
 const DAMAGE_ROLES = new Set(['Mage', 'Marksman', 'Assassin']);
+// Told "never a tank item", Gemini still gave Gord Antique Cuirass, so the
+// item a mage or marksman takes for defense is named.
+const DEFENSE_FOR: Record<string, string> = {
+  mage: 'Winter Crown',
+  marksman: 'Wind of Nature or Rose Gold Meteor',
+};
 
 export function buildPrompt(draft: Draft) {
   const blessing = BLESSINGS[draft.myLane];
@@ -228,7 +234,9 @@ export function buildPrompt(draft: Draft) {
     // Gemini still gave Gord, a mage, Dominance Ice, a tank item, so the
     // defense item is spelled out as one with the hero's own stats.
     ...(damageHero
-      ? [`- ${aRole} needs its damage items: at most one defense item besides boots, and one ${aRole} builds, with ${role} stats, never a tank item`]
+      ? [
+          `- ${aRole} needs its damage items: at most one defense item besides boots, and one ${aRole} builds, with ${role} stats, never a tank item${DEFENSE_FOR[role] ? ` (for ${aRole}: ${DEFENSE_FOR[role]}, not Antique Cuirass or Dominance Ice)` : ''}`,
+        ]
       : []),
     // Gord's Dominance Ice came next to Glowing Wand, and anti-heal does not stack.
     '- at most one anti-heal item: anti-heal does not stack',

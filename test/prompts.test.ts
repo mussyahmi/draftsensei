@@ -67,7 +67,7 @@ test('build prompt names my hero and lane and asks for the gameplay guide', () =
     '- at most one anti-heal item: anti-heal does not stack',
     '',
     'then 3 short lines, each starting with its label: Help first:, Ult on:, Win condition:',
-    'the first label names a teammate from my team to support first, the second an enemy hero to use my ultimate on',
+    'the first label names a teammate from my team to support first, the second an enemy carry (a damage dealer, not a tank) to use my ultimate on',
   ].join('\n'));
 });
 
@@ -121,7 +121,7 @@ test('build prompt keeps a damage hero on damage items, with one defense item at
   const prompt = buildPrompt(lean);
   expect(prompt).toMatch(/^suggest mobile legends spell and item build for dori \(mid lane\), a mage\n/);
   expect(prompt).toContain(
-    '- a mage needs its damage items: at most one defense item besides boots, and one a mage builds, with mage stats, never a tank item',
+    '- a mage needs its damage items: at most one defense item besides boots, and one a mage builds, with mage stats, never a tank item (for a mage: Winter Crown, not Antique Cuirass or Dominance Ice)',
   );
 });
 
@@ -149,7 +149,7 @@ test('a tank or fighter may take more than one defense item', () => {
 test('build prompt asks who to help first only when there is a teammate to name', () => {
   const alone: Draft = { ...draft, myHero: 'Marcel', picks: { ...draft.picks, team: [{ hero: 'Marcel', lane: 'roam' }] } };
   expect(buildPrompt(alone)).toContain('then 2 short lines, each starting with its label: Ult on:, Win condition:');
-  expect(buildPrompt(alone)).toContain('the first label names an enemy hero to use my ultimate on');
+  expect(buildPrompt(alone)).toContain('the first label names an enemy carry (a damage dealer, not a tank) to use my ultimate on');
   expect(buildPrompt(alone)).not.toContain('Help first');
   expect(buildPrompt({ ...alone, lang: 'ms' })).toContain('Ult pada:, Syarat menang:');
   expect(buildPrompt({ ...alone, lang: 'ms' })).not.toContain('Bantu dahulu');

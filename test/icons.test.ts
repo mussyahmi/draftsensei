@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { buildBlocks, itemOf, picksOf, oneBoots, laneBoots } from '../lib/icons';
+import { buildBlocks, itemOf, picksOf, oneBoots, laneBoots, twoFoes } from '../lib/icons';
 
 test('a numbered build line gives the item name without its tag', () => {
   expect(itemOf('1. Tough Boots (Core)')).toBe('Tough Boots');
@@ -219,4 +219,22 @@ test('junglers and roamers keep their own blessing', () => {
   const roam = '1. Tough Boots - Favor';
   expect(laneBoots(jungle, 'jungle')).toBe(jungle);
   expect(laneBoots(roam, 'roam')).toBe(roam);
+});
+
+// Asked for one or two, Gemini listed every physical enemy for Antique Cuirass.
+test('a swapped item names two enemies at most', () => {
+  const said = [
+    '6. Winter Crown',
+    'Winter Crown: Lancelot, Hayabusa, Balmond, Franco',
+    'Tough Boots: Franco and Valir',
+    'Emblem: Mage (Inspire, Wilderness Blessing, Impure Rage)',
+    'Win condition: Keep distance, poke, and burst Hayabusa',
+  ].join('\n');
+  expect(twoFoes(said).split('\n')).toEqual([
+    '6. Winter Crown',
+    'Winter Crown: Lancelot and Hayabusa',
+    'Tough Boots: Franco and Valir',
+    'Emblem: Mage (Inspire, Wilderness Blessing, Impure Rage)',
+    'Win condition: Keep distance, poke, and burst Hayabusa',
+  ]);
 });
