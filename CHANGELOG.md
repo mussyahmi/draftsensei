@@ -27,7 +27,12 @@ Rules for every entry (the same as KiraPoket's and MariSolat's):
 
 ## [0.15.1] - 2026-12-31
 
+### New
+- The top build shows each emblem talent with its own picture, like in the game, so it is easy to find when you set it up.
+
 ### Fixes
+- Item, spell, emblem and talent pictures sit in round frames, like hero pictures, without grey corners.
+- When the hero data is busy, the top build keeps showing the last numbers instead of going empty.
 - What's new shows the latest changes right away on a slow connection, instead of a blank page while the app loads.
 
 ## [0.15.0] - 2026-12-30

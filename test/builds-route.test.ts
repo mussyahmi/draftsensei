@@ -17,7 +17,7 @@ const arena = (url: string) => {
     ]);
   if (url.includes('/academy/spells')) return page([{ data: { __data: { skillname: 'Flicker', skillicon: 'https://img/flicker.png' } } }]);
   if (url.includes('/academy/roles')) return page([{ data: { emblem_title: 'Mage', emblem_icon: 'https://img/mage.png' } }]);
-  if (url.includes('/academy/emblems')) return page([{ data: { giftid: 7, emblemskill: { skillname: 'Inspire' } } }]);
+  if (url.includes('/academy/emblems')) return page([{ data: { giftid: 7, emblemskill: { skillname: 'Inspire', skillicon: 'https://img/inspire.png' } } }]);
   if (url.includes('/builds'))
     return page([{ data: { build: [
       { build_win_rate: 0.52, build_pick_rate: 0.3, battleskill: { data: { __data: { skillname: 'Flicker' } } }, emblem: { data: { emblemname: 'Mage' } }, equipid: [1], new_rune_skill: [7] },
@@ -34,6 +34,7 @@ test('the winning build comes back with its icons', async () => {
   expect(top.icons).toEqual({
     Flicker: 'https://img/flicker.png',
     Mage: 'https://img/mage.png',
+    Inspire: 'https://img/inspire.png',
     'Arcane Boots': 'https://img/boots.png',
     'Clock of Destiny': 'https://img/clock.png',
   });

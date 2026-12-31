@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   ]);
   if (!build) return NextResponse.json(null, { headers: { 'cache-control': 'no-store' } });
 
-  const names = [build.spell, build.emblem, ...build.items].filter(Boolean);
+  const names = [build.spell, build.emblem, ...build.talents, ...build.items].filter(Boolean);
   const icons = Object.fromEntries(names.map((n) => [n, catalog ? iconFor(catalog, n) : null]));
   // The server already keeps the Academy's answers for hours, so this is
   // quick either way. A browser keeping it would show an old or half-filled

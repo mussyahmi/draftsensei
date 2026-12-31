@@ -11,12 +11,13 @@ export type TopBuild = { build: Build; icons: Record<string, string | null> };
 function Piece({
   name,
   icon,
-  note,
+  talents,
   tells,
 }: {
   name: string;
   icon: string | null | undefined;
-  note?: string;
+  // An emblem's three talents, each with the round icon the game shows.
+  talents?: { name: string; icon: string | null | undefined }[];
   // What tapping it reads out: the spell itself, or an emblem's talents.
   tells: string[];
 }) {
@@ -25,16 +26,28 @@ function Piece({
       <InfoTip
         names={tells}
         title={tells.length === 1 && tells[0] === name ? undefined : name}
-        className="flex items-center gap-2"
+        // With its talents under it, the emblem sits beside its own name.
+        className={cn('flex gap-2', talents?.length ? 'items-start' : 'items-center')}
       >
         {icon ? (
           <GameImage src={icon} className="size-8 shrink-0" />
         ) : (
-          <span className="size-8 shrink-0 rounded-xl bg-muted" />
+          <span className="size-8 shrink-0 rounded-full bg-muted" />
         )}
         <span className="text-sm leading-tight">
           {name}
-          {note && <span className="block text-xs text-muted-foreground">{note}</span>}
+          {talents && talents.length > 0 && (
+            <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              {talents.map((talent) => (
+                <span key={talent.name} className="inline-flex items-center gap-1">
+                  {talent.icon ? (
+                    <GameImage src={talent.icon} className="size-5 shrink-0 rounded-full" />
+                  ) : null}
+                  {talent.name}
+                </span>
+              ))}
+            </span>
+          )}
         </span>
       </InfoTip>
     </li>
@@ -56,7 +69,7 @@ export function InstantBuild({ top, wide }: { top: TopBuild; wide?: boolean }) {
           <Piece
             name={build.emblem}
             icon={icons[build.emblem]}
-            note={build.talents.join(', ')}
+            talents={build.talents.map((name) => ({ name, icon: icons[name] }))}
             tells={build.talents.length ? build.talents : [build.emblem]}
           />
         )}
@@ -71,7 +84,7 @@ export function InstantBuild({ top, wide }: { top: TopBuild; wide?: boolean }) {
                   {icons[item] ? (
                     <GameImage src={icons[item]!} className="size-12" />
                   ) : (
-                    <span className="size-12 rounded-xl bg-muted" />
+                    <span className="size-12 rounded-full bg-muted" />
                   )}
                   <span lang="en" className="w-full text-xs leading-tight break-words">
                     {item}

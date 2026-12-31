@@ -36,6 +36,20 @@ test('emblems get their icons too', () => {
   expect(iconFor(catalog, 'support')).toBe('https://img/support.png');
 });
 
+test('talents get the round icon the game shows, and never hide an item or spell', () => {
+  const talents = {
+    data: {
+      records: [
+        { data: { emblemskill: { skillname: 'Fatal', skillicon: 'https://img/fatal.png' } } },
+        { data: { emblemskill: { skillname: 'Flicker', skillicon: 'https://img/wrong.png' } } },
+      ],
+    },
+  };
+  const withTalents = catalogFrom(equipment, spells, roles, talents);
+  expect(iconFor(withTalents, 'Fatal')).toBe('https://img/fatal.png');
+  expect(iconFor(withTalents, 'Flicker')).toBe('https://img/flicker.png');
+});
+
 test('icons match however Gemini cases or punctuates the name', () => {
   expect(iconFor(catalog, 'dominance ice')).toBe('https://img/dominance.png');
   expect(iconFor(catalog, 'Athena’s Shield')).toBe('https://img/athena.png');
@@ -70,7 +84,24 @@ test('the catalog is fetched once and reused across asks', async () => {
   vi.stubGlobal('fetch', fetch);
   await loadCatalog(0);
   await loadCatalog(60_000);
-  expect(fetch).toHaveBeenCalledTimes(3); // equipment, spells and emblems, once each
+  expect(fetch).toHaveBeenCalledTimes(4); // equipment, spells, roles and talents, once each
+});
+
+test('a busy source keeps the last good answer, and is asked again only after a few minutes', async () => {
+  vi.stubGlobal('fetch', serve());
+  const first = await loadCatalog(0);
+  const busy = vi.fn(async () => new Response(JSON.stringify({ status: 'error', code: 'UPSTREAM_RATE_LIMITED' })));
+  vi.stubGlobal('fetch', busy);
+  const later = 7 * 60 * 60 * 1000;
+  await expect(loadCatalog(later)).resolves.toBe(first);
+  await new Promise((r) => setTimeout(r, 0));
+  const asked = busy.mock.calls.length;
+  await expect(loadCatalog(later + 60_000)).resolves.toBe(first);
+  expect(busy.mock.calls.length).toBe(asked); // not asked again a minute later
+  vi.stubGlobal('fetch', serve());
+  await loadCatalog(later + 6 * 60_000);
+  await new Promise((r) => setTimeout(r, 0));
+  await expect(loadCatalog(later + 7 * 60_000)).resolves.not.toBe(first); // fresh once it answers
 });
 
 test('a failed fetch is not kept, so the next ask tries again', async () => {

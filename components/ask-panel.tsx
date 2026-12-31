@@ -240,7 +240,7 @@ export function AskPanel({
                         {icons[name] ? (
                           <GameImage src={icons[name]} className="size-12" />
                         ) : (
-                          <span className="grid size-12 place-items-center rounded-xl bg-muted text-xs text-muted-foreground">
+                          <span className="grid size-12 place-items-center rounded-full bg-muted text-xs text-muted-foreground">
                             {k + 1}
                           </span>
                         )}

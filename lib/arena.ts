@@ -13,10 +13,12 @@ export const ARENA_API = 'https://arena.rone.dev/api';
 type Equip = { data: { equipid?: number; equipname: string; equipicon: string } };
 type Spell = { data: { __data: { skillname: string; skillicon: string } } };
 type Role = { data: { emblem_title?: string; emblem_icon?: string } };
+type TalentIcon = { data: { emblemskill?: { skillname?: string; skillicon?: string } } };
 type Page<T> = { data?: { records?: T[] } };
 
 export type Catalog = {
-  // Every item, battle spell and emblem still in the game, by its in-game name.
+  // Every item, battle spell, emblem and talent still in the game, by its
+  // in-game name.
   icons: Map<string, string | null>;
   // The shop's item names, for the build prompt.
   items: string[];
@@ -33,6 +35,7 @@ export function catalogFrom(
   equipment: Page<Equip>,
   spells: Page<Spell>,
   roles: Page<Role> = {},
+  talents: Page<TalentIcon> = {},
 ): Catalog {
   const icons = new Map<string, string | null>();
   const items: string[] = [];
@@ -52,6 +55,11 @@ export function catalogFrom(
   for (const { data } of spells.data?.records ?? []) {
     const name = data.__data?.skillname?.trim();
     if (name) icons.set(name, data.__data.skillicon || null);
+  }
+  // A talent never takes an item's or spell's name, so it cannot hide one.
+  for (const { data } of talents.data?.records ?? []) {
+    const name = data.emblemskill?.skillname?.trim();
+    if (name && !icons.has(name)) icons.set(name, data.emblemskill?.skillicon || null);
   }
   return { icons, items, ids };
 }
@@ -82,26 +90,48 @@ async function get<T>(path: string): Promise<T> {
 }
 
 // The shop changes once a patch and the match stats once a day, so one fetch
-// serves every draft for hours. A failed fetch is not kept, so the next ask
-// tries again.
+// serves every draft for hours. When a fetch fails, the last good answer
+// stays in use: a busy source means numbers a few hours old, never an empty
+// build card. Without one, a failure is not kept, so the next ask tries again.
 const KEEP_MS = 6 * 60 * 60 * 1000;
+// While the source is down, ask again after a few minutes, not on every
+// request: asking a rate-limited source more only keeps it limited longer.
+const RETRY_MS = 5 * 60 * 1000;
 const cache = new Map<string, { at: number; value: Promise<unknown> }>();
+const lastGood = new Map<string, { at: number; value: unknown }>();
 
 function remember<T>(key: string, load: () => Promise<T>, now: number): Promise<T> {
   const hit = cache.get(key);
   if (hit && now - hit.at < KEEP_MS) return hit.value as Promise<T>;
-  const value = load();
-  cache.set(key, { at: now, value });
-  value.catch(() => {
-    if (cache.get(key)?.value === value) cache.delete(key);
+  const fresh = load().then((value) => {
+    lastGood.set(key, { at: now, value });
+    return value;
   });
+  const kept = lastGood.get(key);
+  const old = kept ? Promise.resolve(kept.value as T) : null;
+  // With an old answer, serve it at once and let the fresh one replace it.
+  const value = old ?? fresh;
+  cache.set(key, { at: now, value });
+  fresh.then(
+    (v) => {
+      if (cache.get(key)?.value === value) cache.set(key, { at: now, value: Promise.resolve(v) });
+    },
+    () => {
+      if (cache.get(key)?.value !== value) return;
+      if (old) cache.set(key, { at: now - KEEP_MS + RETRY_MS, value: old });
+      else cache.delete(key);
+    },
+  );
   return value;
 }
 
-export const forgetArena = () => cache.clear();
+export const forgetArena = () => {
+  cache.clear();
+  lastGood.clear();
+};
 
 // When the copy now being served was fetched from the source, if there is one.
-export const fetchedAt = (key: string) => cache.get(key)?.at;
+export const fetchedAt = (key: string) => lastGood.get(key)?.at;
 
 export const loadCatalog = (now = Date.now()) =>
   remember(
@@ -111,7 +141,10 @@ export const loadCatalog = (now = Date.now()) =>
         get<Page<Equip>>('/academy/equipment?size=500'),
         get<Page<Spell>>('/academy/spells?size=50'),
         get<Page<Role>>('/academy/roles'),
-      ]).then(([equipment, spells, roles]) => catalogFrom(equipment, spells, roles)),
+        // Talent icons are a nicety: without them a build still shows its
+        // items, so their failure must not empty the whole catalog.
+        get<Page<TalentIcon>>('/academy/emblems?size=200').catch(() => ({})),
+      ]).then(([equipment, spells, roles, talents]) => catalogFrom(equipment, spells, roles, talents)),
     now,
   );
 
