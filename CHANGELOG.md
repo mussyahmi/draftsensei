@@ -25,6 +25,11 @@ Rules for every entry (the same as KiraPoket's and MariSolat's):
 
 ## Unreleased
 
+## [0.15.1] - 2026-12-31
+
+### Fixes
+- What's new shows the latest changes right away on a slow connection, instead of a blank page while the app loads.
+
 ## [0.15.0] - 2026-12-30
 
 ### New
